@@ -9,6 +9,7 @@ type Post = { id: string; title: string; body: string; platform: string; status:
 const platforms = ["FACEBOOK", "INSTAGRAM", "TIKTOK", "LINKEDIN", "YOUTUBE", "X", "MULTI_CHANNEL"];
 const labels: Record<string,string> = { FACEBOOK:"Facebook", INSTAGRAM:"Instagram", TIKTOK:"TikTok", LINKEDIN:"LinkedIn", YOUTUBE:"YouTube", X:"X", MULTI_CHANNEL:"Multi-canal" };
 const formatDate = (value: string) => new Intl.DateTimeFormat("fr-FR", { dateStyle:"medium", timeStyle:"short" }).format(new Date(value));
+const toLocalDateTimeInput = (value: string) => { const date = new Date(value); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0,16); };
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -46,20 +47,6 @@ export default function CalendarPage() {
     finally { setLoading(false); }
   }, [organizationId,router]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => {
-    if (!organizationId) return;
-    let active = true;
-    (async () => {
-      try {
-        const response = await fetch(`/api/v1/content?organizationId=${encodeURIComponent(organizationId)}`, { cache:"no-store" });
-        const payload = await response.json();
-        if (!response.ok) throw new Error(payload.error ?? "Chargement impossible.");
-        if (active) setPosts(payload.posts ?? []);
-      } catch (e) { if (active) setError(e instanceof Error ? e.message : "Erreur de chargement."); }
-    })();
-    return () => { active = false; };
-  }, [organizationId]);
-
   const sorted = useMemo(() => [...posts].sort((a,b) => {
     if (!a.scheduledAt) return 1;
     if (!b.scheduledAt) return -1;
@@ -80,7 +67,7 @@ export default function CalendarPage() {
   function edit(post: Post) {
     setEditingId(post.id); setTitle(post.title); setBody(post.body); setPlatform(post.platform);
     setStatus(post.status === "PLANNED" ? "PLANNED" : "DRAFT");
-    setScheduledAt(post.scheduledAt ? new Date(post.scheduledAt).toISOString().slice(0,16) : "");
+    setScheduledAt(post.scheduledAt ? toLocalDateTimeInput(post.scheduledAt) : "");
     setError(""); setMessage("Modification du contenu sélectionné.");
   }
   function resetEditor() { setEditingId(null); setTitle(""); setBody(""); setScheduledAt(""); setStatus("DRAFT"); }

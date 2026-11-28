@@ -16,10 +16,12 @@ const inviteSchema = z.object({
 
 const canManage = (role: MembershipRole) => role === "OWNER" || role === "ADMIN";
 
-async function accessToOrganization(userId: string, organizationId: string) {
+async function accessToOrganization(userId: string, organizationId: string, requireManager = false) {
   const membership = await getOrganizationAccess(userId, organizationId);
   if (!membership) return { error: jsonError("Organisation introuvable.", 404) } as const;
-  if (!canManage(membership.role)) return { error: jsonError("Seuls le propriétaire et les administrateurs de l’organisation peuvent gérer l’équipe.", 403) } as const;
+  if (requireManager && !canManage(membership.role)) {
+    return { error: jsonError("Seuls le propriétaire et les administrateurs de l’organisation peuvent gérer les invitations.", 403) } as const;
+  }
   return { membership } as const;
 }
 

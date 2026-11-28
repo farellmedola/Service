@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, CircleAlert, Loader2, Users } from "lucide-react";
 
-export default function AcceptInvitePage() {
+function AcceptInviteContent() {
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token") ?? "";
@@ -48,4 +48,11 @@ export default function AcceptInvitePage() {
       {status === "error" && <button onClick={() => router.push("/")} className="mt-5 rounded-xl border border-white/10 px-4 py-3 text-[11px] text-slate-300">Retour à l’accueil</button>}
     </section>
   </main>;
+}
+
+
+export default function AcceptInvitePage() {
+  return <Suspense fallback={<main className="grid min-h-screen place-items-center bg-[#090d16] text-[11px] text-slate-400">Chargement de l’invitation…</main>}>
+    <AcceptInviteContent />
+  </Suspense>;
 }

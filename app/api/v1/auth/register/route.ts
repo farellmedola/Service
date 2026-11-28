@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
 import { assertSameOrigin, jsonError, safeError } from "@/lib/http";
 
 export const runtime = "nodejs";
@@ -18,17 +19,25 @@ export async function POST(request: NextRequest) {
   const originError = assertSameOrigin(request);
   if (originError) return originError;
 
-  const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError("Données invalides. Le mot de passe doit contenir au moins 12 caractères.", 400);
-
-  const { name, organizationName } = parsed.data;
-  const email = parsed.data.email.toLowerCase();
   try {
+    const rateLimit = await enforceRateLimit(request, "auth:register", 5, 60 * 60 * 1000);
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Trop de créations de compte depuis cette adresse. Réessaie plus tard." },
+        { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } },
+      );
+    }
+
+    const parsed = schema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return jsonError("Données invalides. Le mot de passe doit contenir au moins 12 caractères.", 400);
+
+    const { name, organizationName } = parsed.data;
+    const email = parsed.data.email.toLowerCase();
     const exists = await db.user.findUnique({ where: { email }, select: { id: true } });
     if (exists) return jsonError("Un compte existe déjà avec cette adresse e-mail.", 409);
 
     const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-    const baseSlug = organizationName.normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    const baseSlug = organizationName.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "workspace";
 
     const user = await db.$transaction(async (tx) => {

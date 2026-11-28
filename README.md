@@ -105,3 +105,8 @@ Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune r
 - Le registre `lib/providers/registry.ts` ne contient aucun fournisseur préconfiguré : aucune commande ne peut partir tant qu'un adaptateur réel n'a pas été intégré et explicitement enregistré.
 - Les contrats de paiement sont isolés dans `lib/payments/contracts.ts`. Aucun prestataire de paiement n'est configuré et aucun paiement n'est simulé.
 - Les secrets d'intégration ne doivent jamais être enregistrés en clair dans PostgreSQL, exposés au navigateur ou commités dans Git. Les futures connexions devront utiliser un gestionnaire de secrets et des webhooks signés, idempotents et vérifiés.
+
+
+## Vérification des adresses e-mail
+
+Les invitations d’équipe ne peuvent être acceptées que par un compte dont l’adresse e-mail a été vérifiée et correspond exactement à l’adresse invitée. L’inscription et la connexion sont disponibles, mais le flux de vérification et l’envoi transactionnel d’e-mails ne sont pas encore activés : ils nécessitent un fournisseur d’e-mail réel et ses identifiants. En attendant cette intégration, l’acceptation des invitations échoue volontairement pour les comptes non vérifiés ; ne pas contourner cette vérification en production.

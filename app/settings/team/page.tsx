@@ -88,7 +88,7 @@ export default function TeamSettingsPage() {
   return <main className="min-h-screen bg-[#090d16] px-4 py-7 text-slate-100 sm:px-8">
     <div className="mx-auto max-w-5xl">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <div><div className="mb-2 flex items-center gap-2 text-[10px] font-semibold tracking-widest text-[#c9f99a]"><Users size={13}/> ORGANISATION</div><h1 className="text-2xl font-extrabold">Équipe & invitations</h1><p className="mt-1 text-[11px] text-slate-500">Gérez les accès à votre espace de travail.</p></div>
+        <div><div className="mb-2 flex items-center gap-2 text-[10px] font-semibold tracking-widest text-[#c9f99a]"><Users size={13}/> ORGANISATION</div><h1 className="text-2xl font-extrabold">Équipe & invitations</h1><p className="mt-1 text-[11px] text-slate-500">Gérez les accès à votre espace de travail.</p><p className="mt-2 text-[10px] text-amber-200/80">Le destinataire doit disposer d’un compte dont l’adresse e-mail est vérifiée pour accepter l’invitation. La vérification par e-mail nécessite encore la configuration du service d’envoi.</p></div>
         <button onClick={() => router.push("/")} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-[10px] text-slate-300"><ArrowLeft size={13}/> Tableau de bord</button>
       </header>
       {error && <div role="alert" className="mb-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-[11px] text-rose-200">{error}</div>}

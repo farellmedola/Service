@@ -31,6 +31,11 @@ export async function POST(request: NextRequest) {
       return jsonError("Connectez-vous avec l’adresse e-mail à laquelle cette invitation a été adressée.", 403);
     }
 
+    const account = await db.user.findUnique({ where: { id: user.id }, select: { emailVerified: true } });
+    if (!account?.emailVerified) {
+      return jsonError("L’adresse e-mail de ce compte n’est pas vérifiée. L’acceptation d’une invitation exige une adresse vérifiée.", 403);
+    }
+
     await db.$transaction(async (tx) => {
       const claimed = await tx.organizationInvite.updateMany({
         where: { id: invite.id, acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } },

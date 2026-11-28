@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Activity, ArrowUpRight, Bell, CalendarDays, ChevronDown,
-  ChevronRight, CircleHelp, CreditCard, Download,
-  Eye, FileText, Globe2, LayoutDashboard, LifeBuoy, Link2, Menu,
-  MessageCircle, MoreHorizontal, Plus, Search, Settings2, ShieldCheck,
-  Sparkles, Target, TrendingUp, Users, Wallet, X, Zap
+  Activity, Bell, CalendarDays, ChevronDown, ChevronRight,
+  CircleHelp, FileText, Globe2, LayoutDashboard, LifeBuoy, Link2,
+  Menu, Plus, Search, Settings2, ShieldCheck, Sparkles, Target,
+  Users, Wallet, X, Zap
 } from "lucide-react";
 
 type NavItem = { label: string; icon: React.ElementType; section: string };
@@ -22,8 +21,6 @@ const navigation: NavItem[] = [
   { label: "Commandes", icon: FileText, section: "BUSINESS" },
   { label: "Facturation", icon: Wallet, section: "BUSINESS" },
 ];
-const chartValues = [34, 38, 35, 48, 44, 53, 50, 62, 58, 67, 63, 75, 72, 82, 78, 91, 87, 96, 92, 108, 103, 116, 112, 124];
-
 function Logo() {
   return <div className="flex items-center gap-3">
     <div className="relative grid h-9 w-9 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b] shadow-[0_0_28px_rgba(183,243,107,.18)]">
@@ -56,28 +53,22 @@ function Sidebar({ active, setActive, open, onClose, onSelect }: { active: strin
   </>;
 }
 
-function MetricCard({ title, value, change, icon: Icon, note }: {title:string;value:string;change:string;icon:React.ElementType;note:string}) {
-  return <motion.div whileHover={{y:-3}} transition={{duration:.2}} className="glass metric-glow rounded-2xl p-4 sm:p-5">
-    <div className="flex items-center justify-between"><div className="text-[11px] font-medium text-slate-400">{title}</div><div className="grid h-8 w-8 place-items-center rounded-xl border border-white/[.07] bg-white/[.035] text-slate-300"><Icon size={15}/></div></div>
-    <div className="mt-4 flex items-end justify-between gap-2"><div className="font-[Manrope] text-[25px] font-bold tracking-tight text-slate-100 sm:text-[29px]">{value}</div><span className="mb-1 inline-flex items-center gap-1 rounded-md bg-[#b7f36b]/10 px-1.5 py-1 text-[9px] font-bold text-[#c9f99a]"><ArrowUpRight size={11}/>{change}</span></div>
-    <div className="mt-2 text-[10px] text-slate-500">{note}</div>
-  </motion.div>;
-}
-
-function PerformanceChart() {
-  const [range,setRange]=useState("30 jours");
-  const points=useMemo(()=>chartValues.map((v,i)=>`${(i/(chartValues.length-1))*100},${100-v/1.4}`).join(" "),[]);
-  return <section className="glass rounded-2xl p-5 sm:p-6">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="text-[13px] font-semibold text-slate-100">Performance globale</div><div className="mt-1 text-[10px] text-slate-500">Évolution de l&apos;activité sur vos canaux</div></div><div className="flex rounded-lg border border-white/[.08] bg-black/10 p-1">{["7 jours","30 jours","90 jours"].map(v=><button key={v} onClick={()=>setRange(v)} className={`rounded-md px-2.5 py-1.5 text-[9px] font-medium transition ${range===v?"bg-white/10 text-slate-100":"text-slate-500 hover:text-slate-300"}`}>{v}</button>)}</div></div>
-    <div className="mt-5 flex items-end gap-3"><div className="font-[Manrope] text-[27px] font-bold tracking-tight">24 860</div><div className="mb-1 text-[10px] text-[#c9f99a]">+18,6% <span className="text-slate-500">vs période précédente</span></div></div>
-    <div className="relative mt-3 h-[185px] w-full">
-      <div className="absolute inset-0 flex flex-col justify-between">{[0,1,2,3].map(i=><div key={i} className="border-t border-dashed border-white/[.07]"/>)}</div>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#b7f36b" stopOpacity=".22"/><stop offset="100%" stopColor="#b7f36b" stopOpacity="0"/></linearGradient></defs><polygon points={`0,100 ${points} 100,100`} fill="url(#area)"/><polyline className="chart-line" points={points} fill="none" stroke="#b7f36b" strokeWidth="1.35" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/><circle cx="100" cy={100-chartValues[chartValues.length-1]/1.4} r="1.7" fill="#b7f36b" stroke="#111827" strokeWidth=".8" vectorEffect="non-scaling-stroke"/></svg>
-    </div>
-    <div className="mt-2 flex justify-between text-[9px] text-slate-600"><span>01 Nov</span><span>07 Nov</span><span>14 Nov</span><span>21 Nov</span><span>28 Nov</span></div>
-    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/[.06] pt-4"><div className="flex items-center gap-2 text-[10px] text-slate-400"><span className="h-1.5 w-1.5 rounded-full bg-[#b7f36b]"/>Interactions</div><div className="flex items-center gap-2 text-[10px] text-slate-400"><span className="h-1.5 w-1.5 rounded-full bg-violet-400"/>Audience qualifiée</div><div className="ml-auto text-[9px] text-slate-600">Données de démonstration</div></div>
-  </section>;
-}
+type DashboardOrder = {
+  id: string;
+  status: string;
+  createdAt: string;
+  items: Array<{ serviceName: string; platformName: string; quantity: number }>;
+  events?: Array<{ status: string; message: string | null; createdAt: string }>;
+};
+const statusLabels: Record<string, string> = {
+  PENDING_REVIEW: "À vérifier", AWAITING_PAYMENT: "En attente de paiement",
+  PAID: "Payée", QUEUED: "En file d'attente", IN_PROGRESS: "En cours",
+  COMPLETED: "Terminée", PARTIALLY_COMPLETED: "Partiellement terminée",
+  FAILED: "Échec", CANCELLED: "Annulée", REFUNDED: "Remboursée",
+};
+const dateLabel = (value: string) => new Intl.DateTimeFormat("fr-FR", {
+  dateStyle: "medium", timeStyle: "short"
+}).format(new Date(value));
 
 function App() {
   const router = useRouter();
@@ -87,16 +78,32 @@ function App() {
   const [menuOpen,setMenuOpen]=useState(false);
   const [notice,setNotice]=useState(false);
   const [search,setSearch]=useState("");
+  const [dashboardOrders,setDashboardOrders]=useState<DashboardOrder[]>([]);
+  const [dataLoading,setDataLoading]=useState(true);
+  const [dataError,setDataError]=useState("");
   useEffect(() => {
     let mounted = true;
-    fetch("/api/v1/auth/me", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) { router.replace("/auth"); return; }
-        const payload = await response.json();
-        if (mounted) setUserName(payload.user.name);
-      })
-      .catch(() => router.replace("/auth"))
-      .finally(() => { if (mounted) setAuthReady(true); });
+    (async () => {
+      try {
+        const meResponse = await fetch("/api/v1/auth/me", { cache: "no-store" });
+        if (!meResponse.ok) { router.replace("/auth"); return; }
+        const mePayload = await meResponse.json();
+        if (mounted) setUserName(mePayload.user.name);
+        const orgResponse = await fetch("/api/v1/organizations", { cache: "no-store" });
+        if (!orgResponse.ok) throw new Error("Impossible de charger votre espace entreprise.");
+        const orgPayload = await orgResponse.json();
+        const organizationId = orgPayload.organizations?.[0]?.id;
+        if (!organizationId) return;
+        const ordersResponse = await fetch(`/api/v1/orders?organizationId=${encodeURIComponent(organizationId)}`, { cache: "no-store" });
+        if (!ordersResponse.ok) throw new Error("Impossible de charger les commandes.");
+        const ordersPayload = await ordersResponse.json();
+        if (mounted) setDashboardOrders(ordersPayload.orders ?? []);
+      } catch (error) {
+        if (mounted) setDataError(error instanceof Error ? error.message : "Erreur de chargement.");
+      } finally {
+        if (mounted) { setDataLoading(false); setAuthReady(true); }
+      }
+    })();
     return () => { mounted = false; };
   }, [router]);
   async function logout() {
@@ -115,22 +122,42 @@ function App() {
       </header>
       <div className="dashboard-grid min-h-[calc(100vh-70px)] px-4 py-7 sm:px-7 lg:px-9">
         <div className="mx-auto max-w-[1440px]">
-          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#b7f36b]/15 bg-[#b7f36b]/[.06] px-2.5 py-1 text-[9px] font-semibold tracking-wide text-[#c9f99a]"><span className="h-1.5 w-1.5 rounded-full bg-[#b7f36b] shadow-[0_0_8px_#b7f36b]"/> ESPACE DE PILOTAGE</div><h1 className="font-[Manrope] text-[24px] font-extrabold tracking-tight text-white sm:text-[30px]">Bonjour, {userName || 'votre espace'} <span className="inline-block origin-[70%_70%] animate-[wave_1.8s_ease-in-out_infinite]">✦</span></h1><p className="mt-1.5 text-[11px] text-slate-500">Voici le résumé de votre activité digitale.</p></div><div className="flex items-center gap-2"><button className="inline-flex items-center gap-2 rounded-xl border border-white/[.09] bg-white/[.025] px-3 py-2.5 text-[10px] font-medium text-slate-300 hover:bg-white/[.05]"><CalendarDays size={13}/> 30 derniers jours <ChevronDown size={12}/></button><button className="grid h-9 w-9 place-items-center rounded-xl border border-white/[.09] bg-white/[.025] text-slate-400 hover:text-white"><Download size={14}/></button></div></div>
-          <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"><MetricCard title="Audience suivie" value="18 420" change="+12,8%" icon={Users} note="Sur les comptes connectés"/><MetricCard title="Interactions" value="24 860" change="+18,6%" icon={Activity} note="Engagement observé"/><MetricCard title="Leads générés" value="148" change="+9,2%" icon={Target} note="Contacts qualifiés"/><MetricCard title="Dépenses campagnes" value="426 €" change="-4,3%" icon={CreditCard} note="Budget publicitaire suivi"/></div>
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(290px,.85fr)]"><div className="space-y-4"><PerformanceChart/>
-            <section className="glass rounded-2xl p-5"><div className="flex items-center justify-between"><div><div className="text-[13px] font-semibold">Canaux connectés</div><div className="mt-1 text-[10px] text-slate-500">Vue consolidée de vos plateformes</div></div><button onClick={()=>setActive("Comptes sociaux")} className="text-[10px] font-semibold text-[#c9f99a] hover:text-white">Gérer les comptes <ArrowUpRight size={12} className="inline"/></button></div>
-              <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">{[{name:"Instagram",handle:"@farell.industry",color:"from-fuchsia-500 to-orange-400",initial:"◎",metric:"8 240",change:"+8,4%"},{name:"Facebook",handle:"Farell Industry",color:"from-blue-500 to-cyan-400",initial:"f",metric:"6 120",change:"+5,2%"},{name:"LinkedIn",handle:"Farell Industry",color:"from-sky-500 to-blue-700",initial:"in",metric:"4 060",change:"+3,8%"}].map(s=><div key={s.name} className="rounded-xl border border-white/[.07] bg-white/[.02] p-3.5"><div className="flex items-center gap-2"><div className={`grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br ${s.color} text-xs font-bold text-white`}>{s.initial}</div><div><div className="text-[10px] font-semibold">{s.name}</div><div className="text-[9px] text-slate-500">{s.handle}</div></div><span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-400"/></div><div className="mt-4 flex items-end justify-between"><div><div className="text-[17px] font-bold">{s.metric}</div><div className="text-[9px] text-slate-500">Audience</div></div><div className="text-[9px] font-semibold text-[#c9f99a]">{s.change}</div></div></div>)}</div>
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-white/[.12] px-3 py-2.5 text-[10px] text-slate-500"><ShieldCheck size={13} className="text-[#b7f36b]"/> Connexions sociales à activer via les API officielles.</div>
-            </section>
+          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#b7f36b]/15 bg-[#b7f36b]/[.06] px-2.5 py-1 text-[9px] font-semibold tracking-wide text-[#c9f99a]"><span className="h-1.5 w-1.5 rounded-full bg-[#b7f36b]"/> ESPACE DE PILOTAGE</div>
+              <h1 className="font-[Manrope] text-[24px] font-extrabold tracking-tight text-white sm:text-[30px]">Bonjour, {userName || "votre espace"}</h1>
+              <p className="mt-1.5 text-[11px] text-slate-500">État réel de votre activité dans FARELL BOOST.</p>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl border border-white/[.09] bg-white/[.025] px-3 py-2.5 text-[10px] text-slate-400"><CalendarDays size={13}/>{new Intl.DateTimeFormat("fr-FR",{dateStyle:"long"}).format(new Date())}</div>
           </div>
-          <div className="space-y-4">
-            <section className="glass rounded-2xl p-5"><div className="flex items-center justify-between"><div><div className="text-[13px] font-semibold">Actions prioritaires</div><div className="mt-1 text-[10px] text-slate-500">À traiter cette semaine</div></div><span className="rounded-md bg-amber-400/10 px-2 py-1 text-[9px] font-semibold text-amber-300">3 actions</span></div>
-              <div className="mt-4 space-y-3">{[{icon:Link2,title:"Connecter Instagram",desc:"Autoriser l'accès aux statistiques",tone:"text-fuchsia-300 bg-fuchsia-400/10"},{icon:CalendarDays,title:"Planifier du contenu",desc:"Votre calendrier est encore vide",tone:"text-sky-300 bg-sky-400/10"},{icon:Target,title:"Créer une campagne",desc:"Définir votre prochain objectif",tone:"text-[#c9f99a] bg-[#b7f36b]/10"}].map(a=><div key={a.title} className="flex gap-3"><div className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${a.tone}`}><a.icon size={14}/></div><div className="min-w-0 flex-1"><div className="text-[10px] font-semibold text-slate-200">{a.title}</div><div className="mt-0.5 text-[9px] text-slate-500">{a.desc}</div></div><button aria-label={a.title} className="text-slate-600 hover:text-[#c9f99a]"><ChevronRight size={15}/></button></div>)}</div>
-            </section>
-            <section className="glass rounded-2xl p-5"><div className="flex items-center justify-between"><div className="text-[13px] font-semibold">Dernières activités</div><MoreHorizontal size={16} className="text-slate-500"/></div><div className="mt-4 space-y-4">{[{icon:MessageCircle,title:"Nouveau lead enregistré",time:"Il y a 24 min",desc:"Formulaire de contact"},{icon:TrendingUp,title:"Rapport hebdomadaire prêt",time:"Hier, 16:42",desc:"Performance des réseaux"},{icon:Eye,title:"Audit de présence consulté",time:"Hier, 10:18",desc:"Diagnostic de visibilité"}].map(a=><div key={a.title} className="flex gap-3"><div className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/[.07] bg-white/[.03] text-slate-400"><a.icon size={12}/></div><div className="min-w-0 flex-1"><div className="text-[10px] font-medium text-slate-300">{a.title}</div><div className="mt-0.5 text-[9px] text-slate-600">{a.desc} · {a.time}</div></div></div>)}</div></section>
-            <section className="relative overflow-hidden rounded-2xl border border-[#b7f36b]/15 bg-gradient-to-br from-[#b7f36b]/[.12] via-[#17251b] to-[#111827] p-5"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-[#b7f36b]/10 blur-2xl"/><div className="relative"><div className="flex items-center gap-2 text-[#c9f99a]"><Sparkles size={15}/><span className="text-[11px] font-bold">Le prochain niveau</span></div><p className="mt-2 text-[12px] font-semibold leading-relaxed text-white">Une croissance qui se pilote. Pas qui se devine.</p><p className="mt-1.5 text-[10px] leading-relaxed text-slate-400">Centralisez vos canaux, vos campagnes et vos prospects dans un seul espace.</p><button className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#b7f36b] px-3 py-2 text-[9px] font-bold text-[#14200b] transition hover:translate-y-[-1px] hover:bg-[#c9f99a]">Découvrir la plateforme <ArrowUpRight size={12}/></button></div></section>
-          </div></div>
-          <footer className="mt-8 flex flex-col justify-between gap-2 border-t border-white/[.06] pt-4 text-[9px] text-slate-600 sm:flex-row"><span>© 2026 FARELL BOOST · Un produit Farell Industry</span><span className="flex items-center gap-3"><span className="flex items-center gap-1"><Globe2 size={10}/> Global</span><span className="flex items-center gap-1"><CircleHelp size={10}/> Centre d&apos;aide</span><span className="flex items-center gap-1"><LifeBuoy size={10}/> Support</span></span></footer>
+          {dataError && <div role="alert" className="mb-5 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-[11px] text-rose-200">{dataError}</div>}
+          <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              {label:"Commandes enregistrées",value:dashboardOrders.length,icon:FileText},
+              {label:"À vérifier",value:dashboardOrders.filter(o=>o.status==="PENDING_REVIEW").length,icon:ShieldCheck},
+              {label:"En cours",value:dashboardOrders.filter(o=>["QUEUED","IN_PROGRESS","PARTIALLY_COMPLETED"].includes(o.status)).length,icon:Activity},
+              {label:"Terminées",value:dashboardOrders.filter(o=>o.status==="COMPLETED").length,icon:Target},
+            ].map(metric=><div key={metric.label} className="glass metric-glow rounded-2xl p-4 sm:p-5"><div className="flex items-center justify-between"><div className="text-[11px] font-medium text-slate-400">{metric.label}</div><div className="grid h-8 w-8 place-items-center rounded-xl border border-white/[.07] bg-white/[.035] text-slate-300"><metric.icon size={15}/></div></div><div className="mt-4 font-[Manrope] text-[27px] font-bold tracking-tight text-slate-100">{dataLoading?"—":metric.value}</div><div className="mt-2 text-[10px] text-slate-500">Données issues de vos commandes</div></div>)}
+          </div>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(290px,.85fr)]">
+            <div className="space-y-4">
+              <section className="glass rounded-2xl p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-[13px] font-semibold text-slate-100">Commandes récentes</div><div className="mt-1 text-[10px] text-slate-500">Activité enregistrée dans votre espace</div></div><button onClick={()=>router.push("/orders")} className="text-[10px] font-semibold text-[#c9f99a] hover:text-white">Toutes les commandes <ChevronRight size={12} className="inline"/></button></div>
+                {dataLoading ? <div className="grid min-h-40 place-items-center text-[11px] text-slate-500">Chargement des données…</div>
+                : dashboardOrders.length===0 ? <div className="grid min-h-48 place-items-center text-center"><div><FileText size={24} className="mx-auto text-slate-500"/><div className="mt-3 text-[12px] font-semibold text-slate-300">Aucune commande enregistrée</div><p className="mt-1 max-w-sm text-[10px] leading-relaxed text-slate-500">Les commandes réelles apparaîtront ici dès leur création. Aucun chiffre de démonstration n'est utilisé.</p><button onClick={()=>router.push("/orders")} className="mt-4 rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-slate-300 hover:bg-white/5">Ouvrir les commandes</button></div></div>
+                : <div className="mt-4 divide-y divide-white/[.06]">{dashboardOrders.slice(0,5).map(order=><div key={order.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="text-[11px] font-semibold text-slate-200">CMD-{order.id.slice(-8).toUpperCase()}</div><div className="mt-1 truncate text-[10px] text-slate-500">{order.items.map(item=>item.serviceName).join(", ") || "Prestation"}</div></div><div className="flex items-center justify-between gap-4 sm:justify-end"><span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] text-slate-300">{statusLabels[order.status] ?? order.status}</span><span className="text-[9px] text-slate-600">{dateLabel(order.createdAt)}</span></div></div>)}</div>}
+              </section>
+              <section className="glass rounded-2xl p-5">
+                <div className="flex items-center justify-between"><div><div className="text-[13px] font-semibold">Comptes sociaux</div><div className="mt-1 text-[10px] text-slate-500">État des connexions aux plateformes</div></div><Link2 size={16} className="text-slate-500"/></div>
+                <div className="mt-4 flex items-start gap-3 rounded-xl border border-dashed border-white/[.12] px-4 py-4"><ShieldCheck size={17} className="mt-0.5 text-[#b7f36b]"/><div><div className="text-[11px] font-semibold text-slate-200">Aucun compte social connecté</div><p className="mt-1 text-[10px] leading-relaxed text-slate-500">Les statistiques d'audience et les performances seront affichées uniquement après activation d'une intégration officielle et autorisée.</p></div></div>
+              </section>
+            </div>
+            <div className="space-y-4">
+              <section className="glass rounded-2xl p-5"><div className="text-[13px] font-semibold">Configuration de l'espace</div><p className="mt-1 text-[10px] text-slate-500">Fonctionnalités à connecter pour exploiter la plateforme.</p><div className="mt-4 space-y-3">{[{icon:Link2,title:"Comptes sociaux",desc:"Connexion OAuth via les API officielles"},{icon:CalendarDays,title:"Calendrier éditorial",desc:"Planification et publication autorisée"},{icon:Target,title:"Campagnes et acquisition",desc:"Suivi des campagnes et des prospects"}].map(item=><div key={item.title} className="flex gap-3"><div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/[.04] text-slate-400"><item.icon size={14}/></div><div><div className="text-[10px] font-semibold text-slate-200">{item.title}</div><div className="mt-0.5 text-[9px] text-slate-500">{item.desc}</div></div></div>)}</div></section>
+              <section className="relative overflow-hidden rounded-2xl border border-[#b7f36b]/15 bg-gradient-to-br from-[#b7f36b]/[.12] via-[#17251b] to-[#111827] p-5"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-[#b7f36b]/10 blur-2xl"/><div className="relative"><div className="flex items-center gap-2 text-[#c9f99a]"><Sparkles size={15}/><span className="text-[11px] font-bold">FARELL BOOST</span></div><p className="mt-2 text-[12px] font-semibold leading-relaxed text-white">Une croissance qui se pilote. Pas qui se devine.</p><p className="mt-1.5 text-[10px] leading-relaxed text-slate-400">Les indicateurs s'activent à mesure que vos services et intégrations réels sont configurés.</p></div></section>
+            </div>
+          </div>
+          <footer className="mt-8 flex flex-col justify-between gap-2 border-t border-white/[.06] pt-4 text-[9px] text-slate-600 sm:flex-row"><span>© 2026 FARELL BOOST · Un produit Farell Industry</span><span className="flex items-center gap-3"><span className="flex items-center gap-1"><Globe2 size={10}/> Global</span><span className="flex items-center gap-1"><CircleHelp size={10}/> Centre d'aide</span><span className="flex items-center gap-1"><LifeBuoy size={10}/> Support</span></span></footer>
         </div>
       </div>
     </main>

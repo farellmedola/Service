@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft, RefreshCw, Search, Package, Clock3, CheckCircle2,
-  AlertCircle, ChevronRight, ExternalLink, X, ShieldCheck, Filter
+  ChevronRight, ExternalLink, X, ShieldCheck, Filter
 } from "lucide-react";
 
 type Organization = { id: string; name: string; slug: string; role: string };
@@ -168,7 +168,7 @@ export default function OrdersPage() {
     <div className="dashboard-grid min-h-[calc(100vh-70px)] px-4 py-8 sm:px-7">
       <div className="mx-auto max-w-[1440px]">
         <div className="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div><div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#b7f36b]/15 bg-[#b7f36b]/[.06] px-2.5 py-1 text-[9px] font-semibold tracking-wide text-[#c9f99a]"><Package size={11}/> ESPACE BUSINESS</div><h1 className="font-[Manrope] text-2xl font-extrabold tracking-tight sm:text-3xl">Commandes</h1><p className="mt-2 max-w-xl text-[11px] leading-relaxed text-slate-500">Suivez les demandes, vérifiez les prestations et conservez l'historique de chaque changement.</p></div>
+          <div><div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#b7f36b]/15 bg-[#b7f36b]/[.06] px-2.5 py-1 text-[9px] font-semibold tracking-wide text-[#c9f99a]"><Package size={11}/> ESPACE BUSINESS</div><h1 className="font-[Manrope] text-2xl font-extrabold tracking-tight sm:text-3xl">Commandes</h1><p className="mt-2 max-w-xl text-[11px] leading-relaxed text-slate-500">Suivez les demandes, vérifiez les prestations et conservez l&apos;historique de chaque changement.</p></div>
           {organizations.length > 1 && <select value={organizationId} onChange={e => changeOrganization(e.target.value)} className="h-10 rounded-xl border border-white/10 bg-[#111a2a] px-3 text-xs text-slate-200 outline-none">{organizations.map(org => <option key={org.id} value={org.id}>{org.name}</option>)}</select>}
         </div>
         <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">

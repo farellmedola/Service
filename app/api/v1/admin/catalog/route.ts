@@ -242,6 +242,7 @@ export async function PATCH(request: NextRequest) {
           where: { id: body.id as string },
           data: {
             ...rest,
+            ...(data.complianceStatus ? { complianceReviewedAt: new Date(), complianceReviewedById: access.user.id } : {}),
             ...(basePrice !== undefined ? { basePrice: basePrice ? new Prisma.Decimal(basePrice) : null } : {}),
           },
         });

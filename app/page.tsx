@@ -33,7 +33,7 @@ function Logo() {
   </div>;
 }
 
-function Sidebar({ active, setActive, open, onClose }: { active: string; setActive: (v:string)=>void; open:boolean; onClose:()=>void }) {
+function Sidebar({ active, setActive, open, onClose, onSelect }: { active: string; setActive: (v:string)=>void; open:boolean; onClose:()=>void; onSelect: (v:string)=>void }) {
   return <>
     {open && <button aria-label="Fermer le menu" onClick={onClose} className="fixed inset-0 z-40 bg-black/60 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-50 flex w-[254px] flex-col border-r border-white/[.07] bg-[#0d1320] px-4 py-5 transition-transform duration-300 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
@@ -42,7 +42,7 @@ function Sidebar({ active, setActive, open, onClose }: { active: string; setActi
         <div className="flex items-center gap-2"><div className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500/15 text-xs font-bold text-violet-300">FI</div><div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-slate-200">Farell Industry</div><div className="mt-0.5 text-[10px] text-slate-500">Espace entreprise</div></div><ChevronDown size={14} className="text-slate-500"/></div>
       </div>
       <div className="mt-8 flex-1 space-y-7 overflow-y-auto scrollbar-hide">
-        {["WORKSPACE","BUSINESS"].map(section=><div key={section}><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">{section}</div><div className="space-y-1">{navigation.filter(n=>n.section===section).map(item=><button key={item.label} onClick={()=>{setActive(item.label);onClose();}} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active===item.label?"active":"text-slate-400"}`}><item.icon size={16} strokeWidth={1.8}/><span className="flex-1">{item.label}</span>{item.label==="Audience & leads"&&<span className="rounded-md bg-[#b7f36b]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#b7f36b]">12</span>}</button>)}</div></div>)}
+        {["WORKSPACE","BUSINESS"].map(section=><div key={section}><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">{section}</div><div className="space-y-1">{navigation.filter(n=>n.section===section).map(item=><button key={item.label} onClick={()=>{setActive(item.label);onSelect(item.label);onClose();}} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active===item.label?"active":"text-slate-400"}`}><item.icon size={16} strokeWidth={1.8}/><span className="flex-1">{item.label}</span>{item.label==="Audience & leads"&&<span className="rounded-md bg-[#b7f36b]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#b7f36b]">12</span>}</button>)}</div></div>)}
         <div><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">PILOTAGE</div><button onClick={()=>setActive("Analyses")} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Analyses"?"active":"text-slate-400"}`}><Activity size={16}/><span>Analyses</span></button></div>
       </div>
       <div className="rounded-2xl border border-[#b7f36b]/15 bg-gradient-to-br from-[#b7f36b]/[.09] to-transparent p-3.5">
@@ -106,7 +106,7 @@ function App() {
   }
   if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#090d16] text-sm text-slate-400">Chargement de votre espace sécurisé…</div>;
   return <div className="min-h-screen bg-[#090d16]">
-    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)}/>
+    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} onSelect={(label)=>{if(label==="Commandes") router.push("/orders");}}/>
     <main className="min-h-screen lg:pl-[254px]">
       <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-white/[.07] bg-[#090d16]/85 px-4 backdrop-blur-xl sm:px-7 lg:px-9">
         <div className="flex items-center gap-3"><button onClick={()=>setMenuOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"><Menu size={17}/></button><div><div className="text-[12px] font-semibold text-slate-100">{active}</div><div className="mt-0.5 hidden text-[9px] text-slate-500 sm:block">Samedi 28 novembre 2026 <span className="mx-1.5 text-slate-700">/</span> Votre espace de croissance</div></div></div>

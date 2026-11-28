@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { getOrganizationAccess } from "@/lib/permissions";
 import { getSocialAdapter } from "@/lib/social/registry";
 import { decryptSocialSecret, encryptSocialSecret, hashOAuthState } from "@/lib/social/crypto";
 import type { SocialPlatformKey } from "@/lib/social/contracts";
@@ -27,6 +29,10 @@ export async function GET(request:NextRequest,context:{params:{platform:string}}
     if (!record || record.platform.toLowerCase()!==platform || record.expiresAt<=new Date() || record.consumedAt) {
       return returnToApp(request,"error","expired_or_invalid_state");
     }
+    const currentUser = await getCurrentUser();
+    if (!currentUser || currentUser.id !== record.userId) return returnToApp(request,"error","session_mismatch");
+    const membership = await getOrganizationAccess(currentUser.id,record.organizationId);
+    if (!membership) return returnToApp(request,"error","organization_access_revoked");
     const consumed = await db.socialOAuthState.updateMany({
       where:{id:record.id,consumedAt:null,expiresAt:{gt:new Date()}},data:{consumedAt:new Date()},
     });

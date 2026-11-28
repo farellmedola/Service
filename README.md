@@ -174,3 +174,16 @@ Points à traiter avant une mise en production ouverte :
 - Effectuer un audit indépendant et des tests d'intrusion avant d'accueillir des données clients réelles.
 
 Ne pas considérer la plateforme comme prête à recevoir des paiements ou à publier automatiquement tant que ces dépendances et contrôles ne sont pas validés.
+
+
+## CRM — prospects et pipeline commercial
+
+- Interface disponible sur `/leads`, accessible depuis « Audience & leads ».
+- `GET /api/v1/leads?organizationId=...` liste les prospects de l'organisation active.
+- `POST /api/v1/leads` crée un prospect ; un e-mail ou un téléphone est requis.
+- `PATCH /api/v1/leads/:leadId?organizationId=...` met à jour ses coordonnées, sa source, sa valeur estimée, son statut et sa prochaine relance.
+- `DELETE /api/v1/leads/:leadId?organizationId=...` supprime un prospect.
+- Les données sont cloisonnées par organisation ; seules les personnes OWNER, ADMIN et MANAGER peuvent créer, modifier ou supprimer les prospects.
+- Le pipeline suit les étapes NEW, CONTACTED, QUALIFIED, PROPOSAL, WON et LOST. Les valeurs sont conservées en devise d'origine et agrégées séparément par devise dans l'interface.
+- Le CRM stocke uniquement les informations commerciales saisies par l'équipe. Il ne collecte pas automatiquement des données depuis les réseaux sociaux et n'envoie pas de messages commerciaux.
+- Les équipes doivent respecter les règles de consentement, de prospection et de conservation des données applicables.

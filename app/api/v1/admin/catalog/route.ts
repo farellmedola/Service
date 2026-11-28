@@ -36,6 +36,8 @@ const serviceSchema = z.object({
   maxQuantity: z.number().int().min(1).max(100000000).nullable().optional(),
   requiresUrl: z.boolean().optional(),
   terms: z.string().trim().max(4000).nullable().optional(),
+  complianceStatus: z.enum(["APPROVED", "REJECTED"]).optional(),
+  complianceNotes: z.string().trim().min(10).max(2000).optional(),
   sortOrder: z.number().int().min(0).max(10000).optional(),
 }).strict();
 

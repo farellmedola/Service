@@ -126,6 +126,7 @@ export async function POST(request: NextRequest) {
       const parsed = serviceSchema.safeParse(body.data);
       if (!parsed.success) return jsonError("Données de prestation invalides.", 400);
       const data = parsed.data;
+      if (data.complianceStatus || data.complianceNotes) return jsonError("La conformité ne peut être définie qu’au moyen du contrôle administrateur.", 400);
       if (data.minQuantity != null && data.maxQuantity != null && data.minQuantity > data.maxQuantity) {
         return jsonError("La quantité minimale ne peut pas dépasser la quantité maximale.", 400);
       }
@@ -202,6 +203,7 @@ export async function PATCH(request: NextRequest) {
       const parsed = serviceSchema.partial().strict().safeParse(body.data);
       if (!parsed.success || Object.keys(parsed.data ?? {}).length === 0) return jsonError("Mise à jour invalide.", 400);
       const data = parsed.data;
+      if (data.complianceNotes && !data.complianceStatus) return jsonError("Une note de conformité doit accompagner une décision de contrôle.", 400);
       if (data.minQuantity != null && data.maxQuantity != null && data.minQuantity > data.maxQuantity) {
         return jsonError("La quantité minimale ne peut pas dépasser la quantité maximale.", 400);
       }

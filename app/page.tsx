@@ -16,7 +16,7 @@ const navigation: NavItem[] = [
   { label: "Campagnes", icon: Target, section: "WORKSPACE", available: true },
   { label: "Calendrier", icon: CalendarDays, section: "WORKSPACE", available: true },
   { label: "Comptes sociaux", icon: Link2, section: "WORKSPACE", available: true },
-  { label: "Audience & leads", icon: Users, section: "WORKSPACE", available: false },
+  { label: "Audience & leads", icon: Users, section: "WORKSPACE", available: true },
   { label: "Catalogue", icon: Sparkles, section: "BUSINESS", available: true },
   { label: "Commandes", icon: FileText, section: "BUSINESS", available: true },
   { label: "Équipe", icon: Users, section: "BUSINESS", available: true },
@@ -117,7 +117,7 @@ function App() {
   }
   if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#090d16] text-sm text-slate-400">Chargement de votre espace sécurisé…</div>;
   return <div className="min-h-screen bg-[#090d16]">
-    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} isStaff={isStaff} isAdmin={isAdmin} userName={userName} organizationName={organizationName} onSelect={(label)=>{if(label==="Campagnes") router.push("/campaigns"); if(label==="Calendrier") router.push("/calendar"); if(label==="Comptes sociaux") router.push("/social"); if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog"); if(label==="Administration") router.push("/admin/catalog"); if(label==="Utilisateurs") router.push("/admin/users"); if(label==="Équipe") router.push("/settings/team"); if(label==="Paramètres du compte") router.push("/settings/profile"); if(label==="Paramètres de l’organisation") router.push("/settings/organization"); if(label==="Traitement commandes") router.push("/admin/orders");}}/>
+    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} isStaff={isStaff} isAdmin={isAdmin} userName={userName} organizationName={organizationName} onSelect={(label)=>{if(label==="Campagnes") router.push("/campaigns"); if(label==="Calendrier") router.push("/calendar"); if(label==="Comptes sociaux") router.push("/social"); if(label==="Audience & leads") router.push("/leads"); if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog"); if(label==="Administration") router.push("/admin/catalog"); if(label==="Utilisateurs") router.push("/admin/users"); if(label==="Équipe") router.push("/settings/team"); if(label==="Paramètres du compte") router.push("/settings/profile"); if(label==="Paramètres de l’organisation") router.push("/settings/organization"); if(label==="Traitement commandes") router.push("/admin/orders");}}/>
     <main className="min-h-screen lg:pl-[254px]">
       <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-white/[.07] bg-[#090d16]/85 px-4 backdrop-blur-xl sm:px-7 lg:px-9">
         <div className="flex items-center gap-3"><button onClick={()=>setMenuOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"><Menu size={17}/></button><div><div className="text-[12px] font-semibold text-slate-100">{active}</div><div className="mt-0.5 hidden text-[9px] text-slate-500 sm:block">{new Intl.DateTimeFormat("fr-FR",{dateStyle:"full"}).format(new Date())} <span className="mx-1.5 text-slate-700">/</span> Votre espace de croissance</div></div></div>

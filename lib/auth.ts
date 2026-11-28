@@ -43,7 +43,7 @@ export async function getCurrentUser() {
 
     const session = await db.session.findUnique({
       where: { id: payload.sid },
-      include: { user: { select: { id: true, email: true, name: true } } },
+      include: { user: { select: { id: true, email: true, name: true, systemRole: true } } },
     });
 
     if (!session || session.userId !== payload.sub || session.expiresAt <= new Date()) return null;

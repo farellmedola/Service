@@ -50,6 +50,7 @@ export async function POST(request: NextRequest) {
     const membership = await getOrganizationAccess(user.id, data.organizationId);
     if (!membership) return jsonError("Organisation introuvable.", 404);
     if (data.status === "PLANNED" && !data.scheduledAt) return jsonError("Une date est obligatoire pour planifier un contenu.", 400);
+    if (data.status === "PLANNED" && data.scheduledAt && new Date(data.scheduledAt).getTime() <= Date.now()) return jsonError("La date de planification doit être dans le futur.", 400);
     if (data.status === "DRAFT" && data.scheduledAt) return jsonError("Un brouillon ne peut pas avoir de date de planification.", 400);
     const post = await db.contentPost.create({
       data: {

@@ -13,6 +13,8 @@ export interface OAuthStartCommand {
   redirectUri: string;
   state: string;
   scopes: string[];
+  codeChallenge: string;
+  codeChallengeMethod: "S256";
 }
 
 export interface OAuthTokenSet {
@@ -26,6 +28,7 @@ export interface OAuthTokenSet {
 export interface OAuthCallbackCommand {
   code: string;
   redirectUri: string;
+  codeVerifier: string;
 }
 
 export interface SocialMediaAsset {

@@ -12,6 +12,22 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: farell_boost
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d farell_boost"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/farell_boost
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,8 +39,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Generate Prisma client
         run: npx prisma generate
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/farell_boost
+      - name: Validate database migrations
+        run: npx prisma migrate deploy
       - name: Type check
         run: npm run typecheck
       - name: Lint
@@ -32,5 +48,4 @@ jobs:
       - name: Production build
         run: npm run build
         env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/farell_boost
           AUTH_SECRET: ci-only-secret-value-not-used-for-deployment-000000000000

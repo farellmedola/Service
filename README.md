@@ -17,7 +17,11 @@ Plateforme SaaS internationale de croissance digitale, gestion social media, cam
 5. Appliquer les migrations : `npm run db:migrate`
 6. Démarrer : `npm run dev`
 
+La commande de build (`npm run build`) génère également le client Prisma avant `next build`, ce qui évite de dépendre d'un hook d'installation implicite sur l'hébergeur.
+
 ## API disponible
+- `GET /api/health` — sonde de disponibilité du processus (liveness), sans exposer de secrets.
+- `GET /api/ready` — vérifie l'accès PostgreSQL et renvoie HTTP 503 si la base est indisponible.
 - `POST /api/v1/auth/register` — crée un utilisateur, son organisation propriétaire et une session.
 - `POST /api/v1/auth/login` — ouvre une session.
 - `GET /api/v1/auth/me` — retourne l'utilisateur connecté.

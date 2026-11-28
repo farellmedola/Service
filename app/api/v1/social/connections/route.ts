@@ -51,6 +51,15 @@ export async function POST(request: NextRequest) {
     if (!appUrl) return jsonError("APP_URL doit être configurée avant d’activer OAuth.",503);
     const base = new URL(appUrl);
     if (process.env.NODE_ENV === "production" && base.protocol !== "https:") return jsonError("APP_URL doit utiliser HTTPS en production.",503);
+    // Opportunistic cleanup: OAuth states are short-lived and must not accumulate indefinitely.
+    await db.socialOAuthState.deleteMany({
+      where: {
+        OR: [
+          { expiresAt: { lt: new Date() } },
+          { consumedAt: { lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+        ],
+      },
+    });
     const state = createOAuthState();
     const pkce = createPkcePair();
     const redirectUri = new URL("/api/v1/social/oauth/"+platform+"/callback",base).toString();

@@ -127,3 +127,12 @@ Les invitations d’équipe ne peuvent être acceptées que par un compte dont l
 - Les statuts « Planifié » et « Brouillon » décrivent le planning éditorial uniquement : aucune publication n'est envoyée à un réseau social tant qu'une intégration OAuth officielle n'est pas configurée.
 - Les statuts « Publié » et les métriques ne sont pas falsifiés ou modifiables depuis ce module.
 - API : `GET/POST /api/v1/content`, `PATCH/DELETE /api/v1/content/:contentId`.
+
+
+## Campagnes marketing (planification)
+
+- Les campagnes sont des briefs de planification enregistrés par organisation : objectif, canaux, budget prévisionnel, dates et destination.
+- Les modifications sont réservées aux rôles OWNER, ADMIN et MANAGER de l'organisation.
+- Les états DRAFT, READY et ARCHIVED ne signifient jamais qu'une campagne publicitaire est diffusée ou qu'un budget a été dépensé.
+- Aucune dépense, portée, conversion ou performance n'est inventée. L'activation réelle nécessitera une intégration officielle et les autorisations du compte publicitaire.
+- API : GET/POST /api/v1/campaigns, PATCH/DELETE /api/v1/campaigns/:campaignId.

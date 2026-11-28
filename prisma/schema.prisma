@@ -84,6 +84,21 @@ enum ContentStatus {
   CANCELLED
 }
 
+enum CampaignObjective {
+  BRAND_AWARENESS
+  LEAD_GENERATION
+  WEBSITE_TRAFFIC
+  SALES
+  COMMUNITY_GROWTH
+  OTHER
+}
+
+enum CampaignStatus {
+  DRAFT
+  READY
+  ARCHIVED
+}
+
 model User {
   id                 String       @id @default(cuid())
   email              String       @unique
@@ -101,6 +116,7 @@ model User {
   adminChanges       UserAdminAudit[]    @relation("UserAdminTarget")
   createdOrganizationInvites OrganizationInvite[] @relation("OrganizationInviteCreator")
   createdContentPosts ContentPost[] @relation("ContentPostCreator")
+  createdCampaigns Campaign[] @relation("CampaignCreator")
 }
 
 model Organization {
@@ -113,6 +129,7 @@ model Organization {
   orders      Order[]
   invites     OrganizationInvite[]
   contentPosts ContentPost[]
+  campaigns Campaign[]
 }
 
 model Membership {
@@ -318,4 +335,28 @@ model ContentPost {
 
   @@index([organizationId, scheduledAt])
   @@index([organizationId, status, updatedAt])
+}
+
+
+model Campaign {
+  id             String            @id @default(cuid())
+  organizationId String
+  createdById    String
+  name           String
+  objective      CampaignObjective
+  channels       ContentPlatform[]
+  status         CampaignStatus    @default(DRAFT)
+  budgetAmount   Decimal?          @db.Decimal(14, 2)
+  budgetCurrency String            @default("USD") @db.VarChar(3)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  landingUrl     String?
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy      User              @relation("CampaignCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status, updatedAt])
+  @@index([organizationId, startsAt, endsAt])
 }

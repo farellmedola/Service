@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     if (exists) return jsonError("Un compte existe déjà avec cette adresse e-mail.", 409);
 
     const passwordHash = await bcrypt.hash(parsed.data.password, 12);
-    const baseSlug = organizationName.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    const baseSlug = organizationName.normalize("NFKD").replace(/\p{Diacritic}/gu, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "workspace";
 
     const user = await db.$transaction(async (tx) => {

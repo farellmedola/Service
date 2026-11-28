@@ -75,8 +75,6 @@ model User {
   sessions           Session[]
   createdOrders      Order[] @relation("OrderCreator")
   catalogAdminAudits CatalogAdminAudit[] @relation("CatalogAuditActor")
-  adminActions       UserAdminAudit[]    @relation("UserAdminActor")
-  adminChanges       UserAdminAudit[]    @relation("UserAdminTarget")
 }
 
 model Organization {
@@ -234,18 +232,4 @@ model OrderEvent {
   order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId, createdAt])
-}
-
-model UserAdminAudit {
-  id           String   @id @default(cuid())
-  actorId      String
-  targetUserId String
-  action       String
-  details      Json?
-  createdAt    DateTime @default(now())
-  actor        User     @relation("UserAdminActor", fields: [actorId], references: [id], onDelete: Restrict)
-  targetUser   User     @relation("UserAdminTarget", fields: [targetUserId], references: [id], onDelete: Restrict)
-
-  @@index([actorId, createdAt])
-  @@index([targetUserId, createdAt])
 }

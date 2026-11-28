@@ -30,6 +30,12 @@ enum CatalogServiceType {
   OTHER
 }
 
+enum ComplianceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum CatalogServiceStatus {
   DRAFT
   ACTIVE

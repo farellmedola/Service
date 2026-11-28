@@ -147,3 +147,25 @@ Les invitations d’équipe ne peuvent être acceptées que par un compte dont l
 - Le registre des adaptateurs reste vide par défaut. Les connexions ne sont pas simulées et restent désactivées jusqu’à l’intégration réelle d’une API officielle et la validation de ses accès.
 - API : \`GET/POST /api/v1/social/connections\`, \`GET /api/v1/social/oauth/:platform/callback\`, \`DELETE /api/v1/social/connections/:connectionId\`.
 - La suppression retire les jetons stockés dans l’espace. La révocation auprès du fournisseur dépendra de l’API officielle et devra être implémentée dans chaque adaptateur.
+
+## Revue de sécurité — état et limites
+
+Mesures présentes dans le socle :
+- Sessions serveur révocables, cookie HttpOnly/SameSite, validation JWT et expiration en base.
+- Contrôles d'appartenance à l'organisation sur les ressources métier ; les modifications de contenus vérifient aussi le propriétaire ou un rôle responsable.
+- Mutations API protégées par contrôle Same-Origin et validation stricte des entrées.
+- Transitions de commandes contrôlées avec comparaison atomique et journal d'événements.
+- État OAuth à usage unique, expiration courte, PKCE S256, liaison à la session initiatrice et chiffrement AES-256-GCM des secrets.
+- En-têtes HTTP de protection : anti-framing, nosniff, HSTS, Referrer-Policy et Permissions-Policy.
+- Nettoyage opportuniste des états OAuth expirés/consommés.
+
+Points à traiter avant une mise en production ouverte :
+- Ajouter un rate limiting distribué (notamment connexion, inscription, invitations et endpoints sensibles) via Redis ou un service équivalent ; aucune limitation distribuée n'est activée dans ce socle.
+- Ajouter vérification d'adresse e-mail, récupération de compte et notifications de sécurité avec un fournisseur transactionnel.
+- Configurer sauvegardes PostgreSQL, restauration testée, supervision, alertes et journalisation d'audit centralisée.
+- Ajouter une politique CSP adaptée à l'application après inventaire des scripts/styles nécessaires et tests en mode report-only.
+- Intégrer le stockage média privé (fichiers, antivirus/validation MIME, limites de taille, URLs signées et suppression) avant d'autoriser les téléversements.
+- Implémenter et tester les adaptateurs officiels OAuth/publication/renouvellement/révocation ; le registre est vide et aucune publication réelle n'est activée.
+- Effectuer un audit indépendant et des tests d'intrusion avant d'accueillir des données clients réelles.
+
+Ne pas considérer la plateforme comme prête à recevoir des paiements ou à publier automatiquement tant que ces dépendances et contrôles ne sont pas validés.

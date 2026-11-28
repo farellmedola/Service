@@ -26,7 +26,7 @@ Plateforme SaaS internationale de croissance digitale, gestion social media, cam
 - `POST /api/v1/organizations` — crée une organisation et attribue le rôle OWNER.
 - `GET /api/v1/catalog` — retourne les services actifs, avec filtres facultatifs `platform`, `category` et `q`.
 
-Le catalogue est volontairement vide au départ. Les nouveaux services sont créés en statut `DRAFT` et ne deviennent visibles que lorsqu'ils sont validés puis activés. Les services associés à une plateforme inactive ou à une catégorie inactive restent masqués. Les prix sont stockés en décimal exact et renvoyés sous forme de chaîne pour éviter les erreurs d'arrondi JavaScript.
+Le catalogue est volontairement vide au départ. Les nouveaux services sont créés en statut `DRAFT` et ne deviennent visibles que lorsqu'ils sont validés puis activés. Les services associés à une plateforme inactive ou à une catégorie inactive restent masqués. Les prix sont stockés en décimal exact et renvoyés sous forme de chaîne pour éviter les erreurs d'arrondi JavaScript.\n\nLe modèle sépare les plateformes, les catégories et les prestations. Chaque prestation possède un type métier, un mode d'exécution (`MANUAL` ou `API`), une devise, un prix de base facultatif, des quantités minimales/maximales et des conditions. Le cycle de vie est `DRAFT` → `ACTIVE` → `PAUSED` ou `ARCHIVED`. Aucun service n'est préchargé ni affiché automatiquement.
 
 ## Sécurité et règles de catalogue
 - Les cookies de session sont HTTP-only, SameSite=Lax et Secure en production.

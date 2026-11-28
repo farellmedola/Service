@@ -84,3 +84,9 @@ Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune r
 - `PATCH /api/v1/profile` permet de modifier le nom affiché, avec validation Zod et protection Same-Origin.
 - L’adresse e-mail et le rôle système restent non modifiables depuis cette interface.
 - Interface disponible sur `/settings/profile`.
+
+
+## Paramètres de l’organisation
+- `GET /api/v1/organizations/:organizationId` vérifie l’appartenance avant de retourner les informations de l’espace et le rôle du membre.
+- `PATCH /api/v1/organizations/:organizationId` autorise uniquement OWNER et ADMIN à modifier le nom ; l’identifiant interne reste stable.
+- Interface disponible sur `/settings/organization`.

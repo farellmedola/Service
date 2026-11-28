@@ -62,7 +62,7 @@ export async function POST(request: NextRequest, context: { params: { organizati
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
     const organizationId = context.params.organizationId;
-    const access = await accessToOrganization(user.id, organizationId);
+    const access = await accessToOrganization(user.id, organizationId, true);
     if ("error" in access) return access.error;
 
     const parsed = inviteSchema.safeParse(await request.json().catch(() => null));
@@ -111,7 +111,7 @@ export async function DELETE(request: NextRequest, context: { params: { organiza
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
     const organizationId = context.params.organizationId;
-    const access = await accessToOrganization(user.id, organizationId);
+    const access = await accessToOrganization(user.id, organizationId, true);
     if ("error" in access) return access.error;
     const inviteId = request.nextUrl.searchParams.get("inviteId");
     if (!inviteId) return jsonError("inviteId est obligatoire.", 400);

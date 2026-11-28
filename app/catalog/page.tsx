@@ -16,7 +16,7 @@ const money = (value: string | null, currency: string) => {
   const amount = Number(value);
   return Number.isFinite(amount) ? new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(amount) : "—";
 };
-const types: Record<string,string> = { SOCIAL_GROWTH:"Croissance sociale", ADVERTISING:"Publicité", CONTENT:"Contenu", CONSULTING:"Conseil", OTHER:"Autre" };
+const types: Record<string,string> = { ORGANIC_GROWTH:"Croissance organique", PAID_ADVERTISING:"Publicité", CONTENT_PRODUCTION:"Production de contenu", ANALYTICS:"Analyse", CONSULTING:"Conseil", OTHER:"Autre" };
 
 export default function CatalogPage() {
   const router = useRouter();

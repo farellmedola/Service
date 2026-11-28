@@ -155,6 +155,7 @@ Les invitations d’équipe ne peuvent être acceptées que par un compte dont l
 ## Revue de sécurité — état et limites
 
 Mesures présentes dans le socle :
+- Limitation atomique des tentatives de connexion et d'inscription, partagée entre instances grâce à PostgreSQL ; les identifiants réseau sont hachés avant stockage.
 - Sessions serveur révocables, cookie HttpOnly/SameSite, validation JWT et expiration en base.
 - Contrôles d'appartenance à l'organisation sur les ressources métier ; les modifications de contenus vérifient aussi le propriétaire ou un rôle responsable.
 - Mutations API protégées par contrôle Same-Origin et validation stricte des entrées.
@@ -164,7 +165,7 @@ Mesures présentes dans le socle :
 - Nettoyage opportuniste des états OAuth expirés/consommés.
 
 Points à traiter avant une mise en production ouverte :
-- Ajouter un rate limiting distribué (notamment connexion, inscription, invitations et endpoints sensibles) via Redis ou un service équivalent ; aucune limitation distribuée n'est activée dans ce socle.
+- Connexion et inscription disposent désormais d'une limitation distribuée PostgreSQL atomique (10 tentatives de connexion / 15 min ; 5 inscriptions / heure par adresse réseau). Les autres endpoints sensibles et invitations doivent encore être couverts ; prévoir aussi une purge périodique des buckets expirés et vérifier la configuration du proxy de confiance.
 - Ajouter vérification d'adresse e-mail, récupération de compte et notifications de sécurité avec un fournisseur transactionnel.
 - Configurer sauvegardes PostgreSQL, restauration testée, supervision, alertes et journalisation d'audit centralisée.
 - Ajouter une politique CSP adaptée à l'application après inventaire des scripts/styles nécessaires et tests en mode report-only.

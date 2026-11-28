@@ -77,7 +77,14 @@ export default function CalendarPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Erreur d’enregistrement."); }
     finally { setBusy(false); }
   }
-  function edit(post: Post) {\n    setEditingId(post.id); setTitle(post.title); setBody(post.body); setPlatform(post.platform);\n    setStatus(post.status === "PLANNED" ? "PLANNED" : "DRAFT");\n    setScheduledAt(post.scheduledAt ? new Date(post.scheduledAt).toISOString().slice(0,16) : "");\n    setError(""); setMessage("Modification du contenu sélectionné.");\n  }\n  function resetEditor() { setEditingId(null); setTitle(""); setBody(""); setScheduledAt(""); setStatus("DRAFT"); }\n  async function cancel(postId: string) {
+  function edit(post: Post) {
+    setEditingId(post.id); setTitle(post.title); setBody(post.body); setPlatform(post.platform);
+    setStatus(post.status === "PLANNED" ? "PLANNED" : "DRAFT");
+    setScheduledAt(post.scheduledAt ? new Date(post.scheduledAt).toISOString().slice(0,16) : "");
+    setError(""); setMessage("Modification du contenu sélectionné.");
+  }
+  function resetEditor() { setEditingId(null); setTitle(""); setBody(""); setScheduledAt(""); setStatus("DRAFT"); }
+  async function cancel(postId: string) {
     if (!window.confirm("Annuler cette planification ?")) return;
     try {
       const response = await fetch(`/api/v1/content/${encodeURIComponent(postId)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ status:"CANCELLED" }) });

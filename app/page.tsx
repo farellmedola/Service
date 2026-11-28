@@ -10,16 +10,16 @@ import {
   Users, Wallet, X, Zap
 } from "lucide-react";
 
-type NavItem = { label: string; icon: React.ElementType; section: string };
+type NavItem = { label: string; icon: React.ElementType; section: string; available: boolean };
 const navigation: NavItem[] = [
-  { label: "Vue d'ensemble", icon: LayoutDashboard, section: "WORKSPACE" },
-  { label: "Campagnes", icon: Target, section: "WORKSPACE" },
-  { label: "Calendrier", icon: CalendarDays, section: "WORKSPACE" },
-  { label: "Comptes sociaux", icon: Link2, section: "WORKSPACE" },
-  { label: "Audience & leads", icon: Users, section: "WORKSPACE" },
-  { label: "Catalogue", icon: Sparkles, section: "BUSINESS" },
-  { label: "Commandes", icon: FileText, section: "BUSINESS" },
-  { label: "Facturation", icon: Wallet, section: "BUSINESS" },
+  { label: "Vue d'ensemble", icon: LayoutDashboard, section: "WORKSPACE", available: true },
+  { label: "Campagnes", icon: Target, section: "WORKSPACE", available: false },
+  { label: "Calendrier", icon: CalendarDays, section: "WORKSPACE", available: false },
+  { label: "Comptes sociaux", icon: Link2, section: "WORKSPACE", available: false },
+  { label: "Audience & leads", icon: Users, section: "WORKSPACE", available: false },
+  { label: "Catalogue", icon: Sparkles, section: "BUSINESS", available: true },
+  { label: "Commandes", icon: FileText, section: "BUSINESS", available: true },
+  { label: "Facturation", icon: Wallet, section: "BUSINESS", available: false },
 ];
 function Logo() {
   return <div className="flex items-center gap-3">
@@ -30,25 +30,25 @@ function Logo() {
   </div>;
 }
 
-function Sidebar({ active, setActive, open, onClose, onSelect, isStaff, isAdmin }: { active: string; setActive: (v:string)=>void; open:boolean; onClose:()=>void; onSelect: (v:string)=>void; isStaff:boolean; isAdmin:boolean }) {
+function Sidebar({ active, setActive, open, onClose, onSelect, isStaff, isAdmin, userName, organizationName }: { active: string; setActive: (v:string)=>void; open:boolean; onClose:()=>void; onSelect: (v:string)=>void; isStaff:boolean; isAdmin:boolean; userName:string; organizationName:string }) {
   return <>
     {open && <button aria-label="Fermer le menu" onClick={onClose} className="fixed inset-0 z-40 bg-black/60 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-50 flex w-[254px] flex-col border-r border-white/[.07] bg-[#0d1320] px-4 py-5 transition-transform duration-300 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
       <div className="flex items-center justify-between px-2"><Logo/><button onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-white/5 lg:hidden"><X size={18}/></button></div>
       <div className="mt-9 rounded-2xl border border-white/[.08] bg-white/[.025] p-3">
-        <div className="flex items-center gap-2"><div className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500/15 text-xs font-bold text-violet-300">FI</div><div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-slate-200">Farell Industry</div><div className="mt-0.5 text-[10px] text-slate-500">Espace entreprise</div></div><ChevronDown size={14} className="text-slate-500"/></div>
+        <div className="flex items-center gap-2"><div className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500/15 text-xs font-bold text-violet-300">FI</div><div className="min-w-0 flex-1"><div className="truncate text-xs font-semibold text-slate-200">{organizationName || "Votre organisation"}</div><div className="mt-0.5 text-[10px] text-slate-500">Espace entreprise</div></div><ChevronDown size={14} className="text-slate-500"/></div>
       </div>
       <div className="mt-8 flex-1 space-y-7 overflow-y-auto scrollbar-hide">
-        {["WORKSPACE","BUSINESS"].map(section=><div key={section}><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">{section}</div><div className="space-y-1">{navigation.filter(n=>n.section===section).map(item=><button key={item.label} onClick={()=>{setActive(item.label);onSelect(item.label);onClose();}} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active===item.label?"active":"text-slate-400"}`}><item.icon size={16} strokeWidth={1.8}/><span className="flex-1">{item.label}</span>{item.label==="Audience & leads"&&<span className="rounded-md bg-[#b7f36b]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#b7f36b]">12</span>}</button>)}</div></div>)}
-        <div><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">PILOTAGE</div><button onClick={()=>setActive("Analyses")} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Analyses"?"active":"text-slate-400"}`}><Activity size={16}/><span>Analyses</span></button>{isStaff && <button onClick={()=>{setActive("Administration");onSelect("Administration");onClose();}} className={`nav-item mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Administration"?"active":"text-slate-400"}`}><ShieldCheck size={16}/><span>Catalogue admin</span></button>}{isAdmin && <button onClick={()=>{setActive("Utilisateurs");onSelect("Utilisateurs");onClose();}} className={`nav-item mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Utilisateurs"?"active":"text-slate-400"}`}><Users size={16}/><span>Utilisateurs</span></button>}</div>
+        {["WORKSPACE","BUSINESS"].map(section=><div key={section}><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">{section}</div><div className="space-y-1">{navigation.filter(n=>n.section===section).map(item=><button key={item.label} disabled={!item.available} onClick={()=>{if(!item.available)return;setActive(item.label);onSelect(item.label);onClose();}} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active===item.label?"active":"text-slate-400"} ${item.available?"":"cursor-not-allowed opacity-45"}`}><item.icon size={16} strokeWidth={1.8}/><span className="flex-1">{item.label}</span>{!item.available&&<span className="text-[8px] text-slate-600">À venir</span>}</button>)}</div></div>)}
+        <div><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">PILOTAGE</div><button disabled title="Module en préparation" className="nav-item flex w-full cursor-not-allowed items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium text-slate-500 opacity-45"><Activity size={16}/><span className="flex-1">Analyses</span><span className="text-[8px] text-slate-600">À venir</span></button>{isStaff && <button onClick={()=>{setActive("Administration");onSelect("Administration");onClose();}} className={`nav-item mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Administration"?"active":"text-slate-400"}`}><ShieldCheck size={16}/><span>Catalogue admin</span></button>}{isAdmin && <button onClick={()=>{setActive("Utilisateurs");onSelect("Utilisateurs");onClose();}} className={`nav-item mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Utilisateurs"?"active":"text-slate-400"}`}><Users size={16}/><span>Utilisateurs</span></button>}</div>
       </div>
       <div className="rounded-2xl border border-[#b7f36b]/15 bg-gradient-to-br from-[#b7f36b]/[.09] to-transparent p-3.5">
         <div className="flex items-center gap-2 text-[#c9f99a]"><Sparkles size={14}/><span className="text-[11px] font-semibold">Boost Intelligence</span></div>
         <p className="mt-2 text-[10px] leading-relaxed text-slate-400">Votre copilote de croissance sera bientôt disponible.</p>
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[28%] rounded-full bg-[#b7f36b]"/></div>
-        <div className="mt-1.5 text-[9px] text-slate-500">En préparation · 28%</div>
+        <div className="mt-1.5 text-[9px] text-slate-500">En préparation</div>
       </div>
-      <div className="mt-4 flex items-center gap-2 border-t border-white/[.07] pt-4"><div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#d9f99d] to-[#789c4b] text-[10px] font-bold text-[#14200b]">FM</div><div className="min-w-0 flex-1"><div className="text-[11px] font-semibold text-slate-200">Farell Medola</div><div className="text-[9px] text-slate-500">Administrateur</div></div><Settings2 size={16} className="text-slate-500"/></div>
+      <div className="mt-4 flex items-center gap-2 border-t border-white/[.07] pt-4"><div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#d9f99d] to-[#789c4b] text-[10px] font-bold text-[#14200b]">{userName.trim().split(/\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase() || "U"}</div><div className="min-w-0 flex-1"><div className="truncate text-[11px] font-semibold text-slate-200">{userName || "Utilisateur"}</div><div className="text-[9px] text-slate-500">Compte connecté</div></div><Settings2 size={16} className="text-slate-500"/></div>
     </aside>
   </>;
 }
@@ -73,6 +73,7 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat("fr-FR", {
 function App() {
   const router = useRouter();
   const [userName,setUserName] = useState("");
+  const [organizationName,setOrganizationName] = useState("");
   const [isStaff,setIsStaff] = useState(false);
   const [isAdmin,setIsAdmin] = useState(false);
   const [authReady,setAuthReady] = useState(false);
@@ -96,6 +97,7 @@ function App() {
         const orgPayload = await orgResponse.json();
         const organizationId = orgPayload.organizations?.[0]?.id;
         if (!organizationId) return;
+        if (mounted) setOrganizationName(orgPayload.organizations?.[0]?.name ?? "Votre organisation");
         const ordersResponse = await fetch(`/api/v1/orders?organizationId=${encodeURIComponent(organizationId)}`, { cache: "no-store" });
         if (!ordersResponse.ok) throw new Error("Impossible de charger les commandes.");
         const ordersPayload = await ordersResponse.json();
@@ -115,11 +117,11 @@ function App() {
   }
   if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#090d16] text-sm text-slate-400">Chargement de votre espace sécurisé…</div>;
   return <div className="min-h-screen bg-[#090d16]">
-    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} isStaff={isStaff} isAdmin={isAdmin} onSelect={(label)=>{if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog"); if(label==="Administration") router.push("/admin/catalog"); if(label==="Utilisateurs") router.push("/admin/users");}}/>
+    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} isStaff={isStaff} isAdmin={isAdmin} userName={userName} organizationName={organizationName} onSelect={(label)=>{if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog"); if(label==="Administration") router.push("/admin/catalog"); if(label==="Utilisateurs") router.push("/admin/users");}}/>
     <main className="min-h-screen lg:pl-[254px]">
       <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-white/[.07] bg-[#090d16]/85 px-4 backdrop-blur-xl sm:px-7 lg:px-9">
-        <div className="flex items-center gap-3"><button onClick={()=>setMenuOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"><Menu size={17}/></button><div><div className="text-[12px] font-semibold text-slate-100">{active}</div><div className="mt-0.5 hidden text-[9px] text-slate-500 sm:block">Samedi 28 novembre 2026 <span className="mx-1.5 text-slate-700">/</span> Votre espace de croissance</div></div></div>
-        <div className="flex items-center gap-2 sm:gap-3"><div className="relative hidden md:block"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher..." className="h-9 w-48 rounded-xl border border-white/[.08] bg-white/[.025] pl-9 pr-3 text-[10px] text-slate-200 outline-none placeholder:text-slate-600 focus:border-[#b7f36b]/40"/></div><button onClick={()=>setNotice(!notice)} className="relative grid h-9 w-9 place-items-center rounded-xl border border-white/[.08] bg-white/[.025] text-slate-400 hover:text-white"><Bell size={15}/></button><button onClick={logout} className="h-9 rounded-xl border border-white/[.08] px-3 text-[10px] font-semibold text-slate-300 hover:bg-white/[.05]">Déconnexion</button><button className="hidden h-9 items-center gap-2 rounded-xl bg-[#b7f36b] px-3 text-[10px] font-bold text-[#14200b] transition hover:bg-[#c9f99a] sm:flex"><Plus size={14}/> Nouvelle campagne</button></div>
+        <div className="flex items-center gap-3"><button onClick={()=>setMenuOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"><Menu size={17}/></button><div><div className="text-[12px] font-semibold text-slate-100">{active}</div><div className="mt-0.5 hidden text-[9px] text-slate-500 sm:block">{new Intl.DateTimeFormat("fr-FR",{dateStyle:"full"}).format(new Date())} <span className="mx-1.5 text-slate-700">/</span> Votre espace de croissance</div></div></div>
+        <div className="flex items-center gap-2 sm:gap-3"><div className="relative hidden md:block"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher..." className="h-9 w-48 rounded-xl border border-white/[.08] bg-white/[.025] pl-9 pr-3 text-[10px] text-slate-200 outline-none placeholder:text-slate-600 focus:border-[#b7f36b]/40"/></div><button onClick={()=>setNotice(!notice)} className="relative grid h-9 w-9 place-items-center rounded-xl border border-white/[.08] bg-white/[.025] text-slate-400 hover:text-white"><Bell size={15}/></button><button onClick={logout} className="h-9 rounded-xl border border-white/[.08] px-3 text-[10px] font-semibold text-slate-300 hover:bg-white/[.05]">Déconnexion</button><button disabled title="Le module Campagnes sera activé ultérieurement" className="hidden h-9 cursor-not-allowed items-center gap-2 rounded-xl border border-white/[.08] px-3 text-[10px] font-semibold text-slate-500 opacity-60 sm:flex"><Plus size={14}/> Campagnes · bientôt</button></div>
         <AnimatePresence>{notice&&<motion.div initial={{opacity:0,y:-5}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} className="absolute right-5 top-[62px] w-64 rounded-xl border border-white/10 bg-[#151e2f] p-4 shadow-2xl"><div className="text-xs font-semibold">Notifications</div><p className="mt-2 text-[10px] leading-relaxed text-slate-400">Aucune nouvelle notification. Les alertes apparaîtront ici.</p></motion.div>}</AnimatePresence>
       </header>
       <div className="dashboard-grid min-h-[calc(100vh-70px)] px-4 py-7 sm:px-7 lg:px-9">

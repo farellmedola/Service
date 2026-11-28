@@ -55,7 +55,7 @@ Une demande de commande est créée au statut `PENDING_REVIEW` et conserve un in
 Aucune commande n'est débitée, transmise à un fournisseur ou déclarée payée par cette API. Les responsables peuvent faire progresser les commandes selon une machine à états stricte ; les statuts PAID et REFUNDED sont interdits à cette API et réservés aux futurs webhooks de paiement/remboursement vérifiés. Chaque transition autorisée est enregistrée dans la même transaction que le changement de statut, avec protection contre les mises à jour concurrentes.
 
 ## État fonctionnel
-Les métriques du tableau de bord actuel sont fictives et ne sont pas reliées à l'API. Aucun paiement, fournisseur SMM ou compte social réel n'est activé.
+Les indicateurs de commandes du tableau de bord proviennent des commandes réellement enregistrées pour l'organisation active ; aucun chiffre de démonstration n'est injecté. Les modules Campagnes, Calendrier, Comptes sociaux, Audience & leads, Facturation et Analyses restent en préparation et sont désactivés dans la navigation. Aucun paiement, fournisseur SMM ou compte social réel n'est activé.
 
 ## Administration globale du catalogue
 

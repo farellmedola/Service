@@ -136,3 +136,14 @@ Les invitations d’équipe ne peuvent être acceptées que par un compte dont l
 - Les états DRAFT, READY et ARCHIVED ne signifient jamais qu'une campagne publicitaire est diffusée ou qu'un budget a été dépensé.
 - Aucune dépense, portée, conversion ou performance n'est inventée. L'activation réelle nécessitera une intégration officielle et les autorisations du compte publicitaire.
 - API : GET/POST /api/v1/campaigns, PATCH/DELETE /api/v1/campaigns/:campaignId.
+
+
+## Connexion des comptes sociaux — socle OAuth
+
+- Interface disponible sur \`/social\` ; les comptes et autorisations sont isolés par organisation.
+- Le démarrage OAuth utilise un état aléatoire à usage unique, valable 10 minutes, et PKCE S256.
+- Les jetons d’accès, jetons de renouvellement et vérificateurs PKCE sont chiffrés côté serveur avec AES-256-GCM.
+- Variables requises : \`APP_URL\` (HTTPS en production) et \`SOCIAL_TOKEN_ENCRYPTION_KEY\` (clé aléatoire de 32 octets encodée en base64 ; génération : \`openssl rand -base64 32\`). Ne jamais commiter ces secrets.
+- Le registre des adaptateurs reste vide par défaut. Les connexions ne sont pas simulées et restent désactivées jusqu’à l’intégration réelle d’une API officielle et la validation de ses accès.
+- API : \`GET/POST /api/v1/social/connections\`, \`GET /api/v1/social/oauth/:platform/callback\`, \`DELETE /api/v1/social/connections/:connectionId\`.
+- La suppression retire les jetons stockés dans l’espace. La révocation auprès du fournisseur dépendra de l’API officielle et devra être implémentée dans chaque adaptateur.

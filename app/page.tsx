@@ -30,7 +30,7 @@ function Logo() {
   </div>;
 }
 
-function Sidebar({ active, setActive, open, onClose, onSelect }: { active: string; setActive: (v:string)=>void; open:boolean; onClose:()=>void; onSelect: (v:string)=>void }) {
+function Sidebar({ active, setActive, open, onClose, onSelect, isStaff, isAdmin }: { active: string; setActive: (v:string)=>void; open:boolean; onClose:()=>void; onSelect: (v:string)=>void; isStaff:boolean; isAdmin:boolean }) {
   return <>
     {open && <button aria-label="Fermer le menu" onClick={onClose} className="fixed inset-0 z-40 bg-black/60 lg:hidden" />}
     <aside className={`fixed inset-y-0 left-0 z-50 flex w-[254px] flex-col border-r border-white/[.07] bg-[#0d1320] px-4 py-5 transition-transform duration-300 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
@@ -40,7 +40,7 @@ function Sidebar({ active, setActive, open, onClose, onSelect }: { active: strin
       </div>
       <div className="mt-8 flex-1 space-y-7 overflow-y-auto scrollbar-hide">
         {["WORKSPACE","BUSINESS"].map(section=><div key={section}><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">{section}</div><div className="space-y-1">{navigation.filter(n=>n.section===section).map(item=><button key={item.label} onClick={()=>{setActive(item.label);onSelect(item.label);onClose();}} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active===item.label?"active":"text-slate-400"}`}><item.icon size={16} strokeWidth={1.8}/><span className="flex-1">{item.label}</span>{item.label==="Audience & leads"&&<span className="rounded-md bg-[#b7f36b]/10 px-1.5 py-0.5 text-[9px] font-bold text-[#b7f36b]">12</span>}</button>)}</div></div>)}
-        <div><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">PILOTAGE</div><button onClick={()=>setActive("Analyses")} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Analyses"?"active":"text-slate-400"}`}><Activity size={16}/><span>Analyses</span></button></div>
+        <div><div className="mb-2 px-3 text-[9px] font-bold tracking-[.2em] text-slate-600">PILOTAGE</div><button onClick={()=>setActive("Analyses")} className={`nav-item flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Analyses"?"active":"text-slate-400"}`}><Activity size={16}/><span>Analyses</span></button>{isStaff && <button onClick={()=>{setActive("Administration");onSelect("Administration");onClose();}} className={`nav-item mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Administration"?"active":"text-slate-400"}`}><ShieldCheck size={16}/><span>Catalogue admin</span></button>}{isAdmin && <button onClick={()=>{setActive("Utilisateurs");onSelect("Utilisateurs");onClose();}} className={`nav-item mt-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[12px] font-medium ${active==="Utilisateurs"?"active":"text-slate-400"}`}><Users size={16}/><span>Utilisateurs</span></button>}</div>
       </div>
       <div className="rounded-2xl border border-[#b7f36b]/15 bg-gradient-to-br from-[#b7f36b]/[.09] to-transparent p-3.5">
         <div className="flex items-center gap-2 text-[#c9f99a]"><Sparkles size={14}/><span className="text-[11px] font-semibold">Boost Intelligence</span></div>
@@ -73,6 +73,8 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat("fr-FR", {
 function App() {
   const router = useRouter();
   const [userName,setUserName] = useState("");
+  const [isStaff,setIsStaff] = useState(false);
+  const [isAdmin,setIsAdmin] = useState(false);
   const [authReady,setAuthReady] = useState(false);
   const [active,setActive]=useState("Vue d'ensemble");
   const [menuOpen,setMenuOpen]=useState(false);
@@ -88,7 +90,7 @@ function App() {
         const meResponse = await fetch("/api/v1/auth/me", { cache: "no-store" });
         if (!meResponse.ok) { router.replace("/auth"); return; }
         const mePayload = await meResponse.json();
-        if (mounted) setUserName(mePayload.user.name);
+        if (mounted) { setUserName(mePayload.user.name); setIsStaff(mePayload.user.systemRole === "STAFF" || mePayload.user.systemRole === "ADMIN"); setIsAdmin(mePayload.user.systemRole === "ADMIN"); }
         const orgResponse = await fetch("/api/v1/organizations", { cache: "no-store" });
         if (!orgResponse.ok) throw new Error("Impossible de charger votre espace entreprise.");
         const orgPayload = await orgResponse.json();
@@ -113,7 +115,7 @@ function App() {
   }
   if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#090d16] text-sm text-slate-400">Chargement de votre espace sécurisé…</div>;
   return <div className="min-h-screen bg-[#090d16]">
-    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} onSelect={(label)=>{if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog");}}/>
+    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} isStaff={isStaff} isAdmin={isAdmin} onSelect={(label)=>{if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog"); if(label==="Administration") router.push("/admin/catalog"); if(label==="Utilisateurs") router.push("/admin/users");}}/>
     <main className="min-h-screen lg:pl-[254px]">
       <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-white/[.07] bg-[#090d16]/85 px-4 backdrop-blur-xl sm:px-7 lg:px-9">
         <div className="flex items-center gap-3"><button onClick={()=>setMenuOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"><Menu size={17}/></button><div><div className="text-[12px] font-semibold text-slate-100">{active}</div><div className="mt-0.5 hidden text-[9px] text-slate-500 sm:block">Samedi 28 novembre 2026 <span className="mx-1.5 text-slate-700">/</span> Votre espace de croissance</div></div></div>

@@ -69,3 +69,11 @@ Les indicateurs de commandes du tableau de bord proviennent des commandes réell
 Pour promouvoir le premier compte ADMIN, utiliser exclusivement le script hors ligne depuis un environnement de confiance, après vérification de l'identité et de l'adresse e-mail vérifiée :
 `ADMIN_EMAIL=admin@exemple.com CONFIRM_ADMIN_PROMOTION=YES npm run admin:promote`
 Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune route HTTP de promotion ADMIN. Ne jamais exposer cette opération dans une API publique ni utiliser les rôles d'organisation pour la simuler.
+
+
+## Équipe et invitations
+- Les propriétaires et administrateurs d’une organisation peuvent consulter ses membres, inviter une adresse e-mail et révoquer une invitation non utilisée.
+- Les rôles invitables sont MANAGER, MEMBER et BILLING. Le rôle OWNER ne peut pas être attribué par invitation.
+- Les invitations expirent après 7 jours. Seul le condensat SHA-256 du jeton est stocké en base ; le jeton brut n’est renvoyé qu’une fois à la création.
+- L’acceptation exige une session active dont l’adresse e-mail correspond exactement à l’adresse invitée. Le jeton est à usage unique et son activation est transactionnelle.
+- Aucun e-mail n’est envoyé automatiquement à ce stade : l’administrateur doit transmettre le lien d’invitation par un canal approprié. Le lien est un secret de type bearer et doit être partagé uniquement avec son destinataire.

@@ -64,7 +64,7 @@ Les indicateurs de commandes du tableau de bord proviennent des commandes réell
 - `PATCH /api/v1/admin/catalog` — met à jour une ressource avec `kind`, `id` et `data`.
 - Les rôles globaux `CUSTOMER`, `STAFF` et `ADMIN` sont distincts des rôles OWNER/ADMIN/MANAGER des organisations clientes. Être administrateur d'une organisation ne donne aucun accès au catalogue global.
 - Toute mutation du catalogue est enregistrée dans `CatalogAdminAudit` dans la même transaction.
-- Une prestation est créée en brouillon. Son activation est réservée au rôle global ADMIN et exige une plateforme et une catégorie actives, l'URL officielle des politiques de la plateforme et des conditions de prestation renseignées. Cette barrière technique ne remplace pas la revue humaine : l'administrateur doit vérifier les règles officielles et documenter son appréciation avant activation.
+- Une prestation est créée en brouillon avec le statut de conformité `PENDING`. Seul le rôle global ADMIN peut enregistrer une décision `APPROVED` ou `REJECTED`, avec une note de contrôle d'au moins 10 caractères. L'approbation exige l'URL officielle des politiques et les conditions de prestation. L'activation est bloquée tant que la conformité n'est pas `APPROVED`, même si les autres champs sont remplis. Toute décision est conservée dans le journal d'audit.
 
 Pour promouvoir le premier compte ADMIN, utiliser exclusivement le script hors ligne depuis un environnement de confiance, après vérification de l'identité et de l'adresse e-mail vérifiée :
 `ADMIN_EMAIL=admin@exemple.com CONFIRM_ADMIN_PROMOTION=YES npm run admin:promote`
@@ -97,3 +97,11 @@ Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune r
 - `PATCH /api/v1/admin/orders` permet les transitions internes autorisées avec comparaison atomique du statut et événement d’audit.
 - Les statuts PAID et REFUNDED ne sont jamais modifiables manuellement : ils sont réservés à de futurs webhooks de paiement vérifiés.
 - Interface interne disponible sur `/admin/orders`.
+
+
+## Frontières fournisseurs et paiements
+
+- Les contrats TypeScript des fournisseurs sont définis dans `lib/providers/contracts.ts`. Ils standardisent la soumission, le suivi et l'annulation éventuelle d'une commande ainsi que les clés d'idempotence.
+- Le registre `lib/providers/registry.ts` ne contient aucun fournisseur préconfiguré : aucune commande ne peut partir tant qu'un adaptateur réel n'a pas été intégré et explicitement enregistré.
+- Les contrats de paiement sont isolés dans `lib/payments/contracts.ts`. Aucun prestataire de paiement n'est configuré et aucun paiement n'est simulé.
+- Les secrets d'intégration ne doivent jamais être enregistrés en clair dans PostgreSQL, exposés au navigateur ou commités dans Git. Les futures connexions devront utiliser un gestionnaire de secrets et des webhooks signés, idempotents et vérifiés.

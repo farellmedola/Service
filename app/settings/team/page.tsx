@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Copy, MailPlus, RefreshCw, Shield, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Copy, MailPlus, RefreshCw, Shield, Trash2, Users } from "lucide-react";
 
 type Organization = { id: string; name: string; slug: string; role: string };
 type Member = { id: string; role: string; createdAt: string; user: { id: string; name: string; email: string } };

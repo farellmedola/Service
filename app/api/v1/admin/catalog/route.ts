@@ -206,6 +206,9 @@ export async function PATCH(request: NextRequest) {
         return jsonError("La quantité minimale ne peut pas dépasser la quantité maximale.", 400);
       }
       if (data.status === "ACTIVE") {
+        if (access.user.systemRole !== "ADMIN") {
+          return jsonError("Seul un administrateur global peut approuver et activer une prestation.", 403);
+        }
         const current = await db.catalogService.findUnique({
           where: { id: body.id },
           include: { platform: true, category: true },
@@ -213,6 +216,9 @@ export async function PATCH(request: NextRequest) {
         if (!current) return jsonError("Prestation introuvable.", 404);
         if (!current.platform.isActive || !current.category.isActive) {
           return jsonError("Activez d'abord la plateforme et la catégorie.", 409);
+        }
+        if (!current.platform.policyUrl?.trim()) {
+          return jsonError("L'URL officielle des politiques de la plateforme doit être renseignée avant activation.", 409);
         }
         if (!current.terms?.trim()) {
           return jsonError("Des conditions de prestation doivent être renseignées avant activation.", 409);

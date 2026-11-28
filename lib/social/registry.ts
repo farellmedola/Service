@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { SocialPlatformAdapter, SocialPlatformKey } from "./contracts";
 
 /** Empty until an official platform integration has been reviewed and configured. */

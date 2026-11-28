@@ -48,7 +48,7 @@ function Sidebar({ active, setActive, open, onClose, onSelect, isStaff, isAdmin,
         <p className="mt-2 text-[10px] leading-relaxed text-slate-400">Votre copilote de croissance sera bientôt disponible.</p>
         <div className="mt-1.5 text-[9px] text-slate-500">En préparation</div>
       </div>
-      <div className="mt-4 flex items-center gap-2 border-t border-white/[.07] pt-4"><div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#d9f99d] to-[#789c4b] text-[10px] font-bold text-[#14200b]">{userName.trim().split(/\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase() || "U"}</div><div className="min-w-0 flex-1"><div className="truncate text-[11px] font-semibold text-slate-200">{userName || "Utilisateur"}</div><div className="text-[9px] text-slate-500">Compte connecté</div></div><Settings2 size={16} className="text-slate-500"/></div>
+      <div className="mt-4 flex items-center gap-2 border-t border-white/[.07] pt-4"><div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#d9f99d] to-[#789c4b] text-[10px] font-bold text-[#14200b]">{userName.trim().split(/\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase() || "U"}</div><div className="min-w-0 flex-1"><div className="truncate text-[11px] font-semibold text-slate-200">{userName || "Utilisateur"}</div><div className="text-[9px] text-slate-500">Compte connecté</div></div><button type="button" onClick={()=>router.push("/settings/profile")} aria-label="Paramètres du compte" title="Paramètres du compte" className="rounded-lg p-1 text-slate-500 transition hover:bg-white/5 hover:text-slate-200"><Settings2 size={16}/></button></div>
     </aside>
   </>;
 }

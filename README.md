@@ -77,3 +77,10 @@ Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune r
 - Les invitations expirent après 7 jours. Seul le condensat SHA-256 du jeton est stocké en base ; le jeton brut n’est renvoyé qu’une fois à la création.
 - L’acceptation exige une session active dont l’adresse e-mail correspond exactement à l’adresse invitée. Le jeton est à usage unique et son activation est transactionnelle.
 - Aucun e-mail n’est envoyé automatiquement à ce stade : l’administrateur doit transmettre le lien d’invitation par un canal approprié. Le lien est un secret de type bearer et doit être partagé uniquement avec son destinataire.
+
+
+## Profil du compte
+- `GET /api/v1/profile` retourne les informations de profil de la session active.
+- `PATCH /api/v1/profile` permet de modifier le nom affiché, avec validation Zod et protection Same-Origin.
+- L’adresse e-mail et le rôle système restent non modifiables depuis cette interface.
+- Interface disponible sur `/settings/profile`.

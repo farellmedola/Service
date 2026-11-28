@@ -36,6 +36,26 @@ enum FulfillmentMode {
   API
 }
 
+enum OrderStatus {
+  PENDING_REVIEW
+  AWAITING_PAYMENT
+  PAID
+  QUEUED
+  IN_PROGRESS
+  COMPLETED
+  PARTIALLY_COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum OrderEventActor {
+  CUSTOMER
+  STAFF
+  SYSTEM
+  PROVIDER
+}
+
 model User {
   id            String       @id @default(cuid())
   email         String       @unique
@@ -46,6 +66,7 @@ model User {
   updatedAt     DateTime     @updatedAt
   memberships   Membership[]
   sessions      Session[]
+  createdOrders Order[] @relation("OrderCreator")
 }
 
 model Organization {
@@ -55,6 +76,7 @@ model Organization {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   memberships Membership[]
+  orders      Order[]
 }
 
 model Membership {
@@ -129,7 +151,63 @@ model CatalogService {
   updatedAt       DateTime             @updatedAt
   platform        Platform             @relation(fields: [platformId], references: [id], onDelete: Restrict)
   category        ServiceCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  orderItems      OrderItem[]
 
   @@index([status, platformId, categoryId])
   @@index([status, sortOrder, name])
+}
+
+model Order {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  createdById        String
+  idempotencyKey     String
+  requestFingerprint String       @db.VarChar(64)
+  status             OrderStatus  @default(PENDING_REVIEW)
+  currency           String       @db.VarChar(3)
+  totalAmount        Decimal?     @db.Decimal(14, 4)
+  customerNote       String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy          User         @relation("OrderCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items              OrderItem[]
+  events             OrderEvent[]
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status, createdAt])
+}
+
+model OrderItem {
+  id              String          @id @default(cuid())
+  orderId         String
+  serviceId       String
+  serviceName     String
+  serviceSlug     String
+  platformName    String
+  categoryName    String
+  fulfillmentMode FulfillmentMode
+  quantity        Int
+  unitPrice       Decimal?        @db.Decimal(12, 4)
+  currency        String          @db.VarChar(3)
+  targetUrl       String?
+  createdAt       DateTime        @default(now())
+  order           Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  service         CatalogService  @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([serviceId])
+}
+
+model OrderEvent {
+  id        String          @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  actorType OrderEventActor @default(SYSTEM)
+  message   String?
+  createdAt DateTime        @default(now())
+  order     Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
 }

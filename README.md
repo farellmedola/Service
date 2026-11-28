@@ -25,6 +25,9 @@ Plateforme SaaS internationale de croissance digitale, gestion social media, cam
 - `GET /api/v1/organizations` — liste les organisations de l'utilisateur.
 - `POST /api/v1/organizations` — crée une organisation et attribue le rôle OWNER.
 - `GET /api/v1/catalog` — retourne les services actifs, avec filtres facultatifs `platform`, `category` et `q`.
+- `POST /api/v1/orders` — crée une demande de commande à partir d'une prestation active (authentification, appartenance à l'organisation et clé d'idempotence obligatoires).
+- `GET /api/v1/orders?organizationId=...` — liste les 50 dernières commandes d'une organisation accessible.
+- `GET /api/v1/orders/:orderId?organizationId=...` — détail et historique d'une commande, avec vérification d'appartenance.
 
 Le catalogue est volontairement vide au départ. Les nouveaux services sont créés en statut `DRAFT` et ne deviennent visibles que lorsqu'ils sont validés puis activés. Les services associés à une plateforme inactive ou à une catégorie inactive restent masqués. Les prix sont stockés en décimal exact et renvoyés sous forme de chaîne pour éviter les erreurs d'arrondi JavaScript.
 
@@ -45,5 +48,10 @@ Le modèle sépare les plateformes, les catégories et les prestations. Chaque p
 - Ajouter un contrôle RBAC systématique à chaque nouveau module et une journalisation d'audit.
 - Définir les règles de rétention, confidentialité et conformité selon les pays desservis.
 
+## Commandes
+Une demande de commande est créée au statut `PENDING_REVIEW` et conserve un instantané du service, du prix unitaire, de la quantité, de la plateforme et de la catégorie au moment de la demande. Les montants sont stockés en décimal exact. Chaque création exige un en-tête `Idempotency-Key` : une répétition identique renvoie la commande existante, tandis qu'une réutilisation de la clé avec un contenu différent est rejetée. Les commandes et leur historique sont isolés par organisation.
+
+Aucune commande n'est débitée, transmise à un fournisseur ou déclarée payée par cette API. Les transitions de statut, paiements, remboursements et exécutions fournisseur seront activés uniquement avec leurs intégrations vérifiées.
+
 ## État fonctionnel
-Les métriques du tableau de bord actuel sont fictives et ne sont pas reliées à l'API. Aucun paiement, commande fournisseur ou compte social réel n'est activé.
+Les métriques du tableau de bord actuel sont fictives et ne sont pas reliées à l'API. Aucun paiement, fournisseur SMM ou compte social réel n'est activé.

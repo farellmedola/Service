@@ -57,15 +57,22 @@ export async function PATCH(request: NextRequest) {
     const parsed = updateSchema.safeParse(body.data);
     if (!parsed.success) return jsonError("Rôle demandé invalide.", 400);
 
-    const target = await db.user.findUnique({ where: { id: body.userId }, select: { id: true, systemRole: true } });
+    const target = await db.user.findUnique({ where: { id: body.userId }, select: { id: true, systemRole: true, emailVerified: true } });
     if (!target) return jsonError("Utilisateur introuvable.", 404);
     if (target.systemRole === "ADMIN") return jsonError("La modification d'un autre administrateur exige une procédure hors ligne.", 409);
+    if (parsed.data.systemRole === "STAFF" && !target.emailVerified) {
+      return jsonError("Le compte doit avoir une adresse e-mail vérifiée avant de recevoir un accès STAFF.", 409);
+    }
     if (target.systemRole === parsed.data.systemRole) return NextResponse.json({ success: true, unchanged: true });
 
     const updated = await db.$transaction(async (tx) => {
-      const user = await tx.user.update({
-        where: { id: target.id },
+      const changed = await tx.user.updateMany({
+        where: { id: target.id, systemRole: target.systemRole },
         data: { systemRole: parsed.data.systemRole as SystemRole },
+      });
+      if (changed.count !== 1) throw new Error("ROLE_UPDATE_CONFLICT");
+      const user = await tx.user.findUniqueOrThrow({
+        where: { id: target.id },
         select: { id: true, name: true, email: true, systemRole: true },
       });
       await tx.userAdminAudit.create({
@@ -80,6 +87,9 @@ export async function PATCH(request: NextRequest) {
     });
     return NextResponse.json({ user: updated });
   } catch (error) {
+    if (error instanceof Error && error.message === "ROLE_UPDATE_CONFLICT") {
+      return jsonError("Le rôle de cet utilisateur a changé entre-temps. Rechargez la liste puis réessayez.", 409);
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       return jsonError("Utilisateur introuvable.", 404);
     }

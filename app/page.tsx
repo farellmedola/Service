@@ -45,7 +45,6 @@ function Sidebar({ active, setActive, open, onClose, onSelect, isStaff, isAdmin,
       <div className="rounded-2xl border border-[#b7f36b]/15 bg-gradient-to-br from-[#b7f36b]/[.09] to-transparent p-3.5">
         <div className="flex items-center gap-2 text-[#c9f99a]"><Sparkles size={14}/><span className="text-[11px] font-semibold">Boost Intelligence</span></div>
         <p className="mt-2 text-[10px] leading-relaxed text-slate-400">Votre copilote de croissance sera bientôt disponible.</p>
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[28%] rounded-full bg-[#b7f36b]"/></div>
         <div className="mt-1.5 text-[9px] text-slate-500">En préparation</div>
       </div>
       <div className="mt-4 flex items-center gap-2 border-t border-white/[.07] pt-4"><div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#d9f99d] to-[#789c4b] text-[10px] font-bold text-[#14200b]">{userName.trim().split(/\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase() || "U"}</div><div className="min-w-0 flex-1"><div className="truncate text-[11px] font-semibold text-slate-200">{userName || "Utilisateur"}</div><div className="text-[9px] text-slate-500">Compte connecté</div></div><Settings2 size={16} className="text-slate-500"/></div>

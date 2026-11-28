@@ -90,3 +90,10 @@ Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune r
 - `GET /api/v1/organizations/:organizationId` vérifie l’appartenance avant de retourner les informations de l’espace et le rôle du membre.
 - `PATCH /api/v1/organizations/:organizationId` autorise uniquement OWNER et ADMIN à modifier le nom ; l’identifiant interne reste stable.
 - Interface disponible sur `/settings/organization`.
+
+
+## File interne de traitement des commandes
+- `GET /api/v1/admin/orders` est réservé aux rôles système STAFF et ADMIN. La file retourne les 100 commandes les plus anciennes, avec organisation, demandeur, lignes et derniers événements.
+- `PATCH /api/v1/admin/orders` permet les transitions internes autorisées avec comparaison atomique du statut et événement d’audit.
+- Les statuts PAID et REFUNDED ne sont jamais modifiables manuellement : ils sont réservés à de futurs webhooks de paiement vérifiés.
+- Interface interne disponible sur `/admin/orders`.

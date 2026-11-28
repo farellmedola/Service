@@ -26,7 +26,7 @@ const ALLOWED_TRANSITIONS: Partial<Record<OrderStatus, OrderStatus[]>> = {
 async function requireStaff() {
   const user = await getCurrentUser();
   if (!user) return { error: jsonError("Authentification requise.", 401) } as const;
-  if (![SystemRole.STAFF, SystemRole.ADMIN].includes(user.systemRole)) {
+  if (user.systemRole !== SystemRole.STAFF && user.systemRole !== SystemRole.ADMIN) {
     return { error: jsonError("Accès réservé au personnel FARELL BOOST.", 403) } as const;
   }
   return { user } as const;

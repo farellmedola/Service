@@ -56,3 +56,16 @@ Aucune commande n'est débitée, transmise à un fournisseur ou déclarée payé
 
 ## État fonctionnel
 Les métriques du tableau de bord actuel sont fictives et ne sont pas reliées à l'API. Aucun paiement, fournisseur SMM ou compte social réel n'est activé.
+
+## Administration globale du catalogue
+
+- `GET /api/v1/admin/catalog` — inventaire complet réservé aux comptes globaux STAFF/ADMIN, avec journal des 30 dernières modifications.
+- `POST /api/v1/admin/catalog` — crée une ressource avec `kind: "platform" | "category" | "service"` et un objet `data`.
+- `PATCH /api/v1/admin/catalog` — met à jour une ressource avec `kind`, `id` et `data`.
+- Les rôles globaux `CUSTOMER`, `STAFF` et `ADMIN` sont distincts des rôles OWNER/ADMIN/MANAGER des organisations clientes. Être administrateur d'une organisation ne donne aucun accès au catalogue global.
+- Toute mutation du catalogue est enregistrée dans `CatalogAdminAudit` dans la même transaction.
+- Une prestation est créée en brouillon. Son activation exige une plateforme et une catégorie actives ainsi que des conditions de service renseignées. L'approbation juridique/compliance demeure une responsabilité humaine ; ne pas activer une prestation sans vérification des règles officielles du réseau concerné.
+
+Pour promouvoir un compte interne, utiliser une opération d'administration de base de données contrôlée après vérification d'identité, par exemple :
+`UPDATE "User" SET "systemRole" = 'ADMIN' WHERE "email" = 'adresse-interne-verifiee';`
+Ne jamais exposer cette promotion dans une API publique ni utiliser les rôles d'organisation pour la simuler.

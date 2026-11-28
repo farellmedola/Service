@@ -7,6 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum SystemRole {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
 enum MembershipRole {
   OWNER
   ADMIN
@@ -57,16 +63,18 @@ enum OrderEventActor {
 }
 
 model User {
-  id            String       @id @default(cuid())
-  email         String       @unique
-  name          String
-  passwordHash  String
-  emailVerified DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  memberships   Membership[]
-  sessions      Session[]
-  createdOrders Order[] @relation("OrderCreator")
+  id                 String       @id @default(cuid())
+  email              String       @unique
+  name               String
+  passwordHash       String
+  systemRole         SystemRole   @default(CUSTOMER)
+  emailVerified      DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  memberships        Membership[]
+  sessions           Session[]
+  createdOrders      Order[] @relation("OrderCreator")
+  catalogAdminAudits CatalogAdminAudit[] @relation("CatalogAuditActor")
 }
 
 model Organization {
@@ -155,6 +163,20 @@ model CatalogService {
 
   @@index([status, platformId, categoryId])
   @@index([status, sortOrder, name])
+}
+
+model CatalogAdminAudit {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  details    Json?
+  createdAt  DateTime @default(now())
+  actor      User     @relation("CatalogAuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
 }
 
 model Order {

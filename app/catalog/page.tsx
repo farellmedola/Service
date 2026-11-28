@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Filter, Package, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
+import { ArrowLeft, Filter, Package, Plus, RefreshCw, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
 
 type Organization = { id: string; name: string; role: string };
 type Service = {
@@ -21,7 +21,6 @@ const types: Record<string,string> = { SOCIAL_GROWTH:"Croissance sociale", ADVER
 export default function CatalogPage() {
   const router = useRouter();
   const [services,setServices]=useState<Service[]>([]);
-  const [organizations,setOrganizations]=useState<Organization[]>([]);
   const [organizationId,setOrganizationId]=useState("");
   const [selected,setSelected]=useState<Service|null>(null);
   const [quantity,setQuantity]=useState(1);
@@ -33,7 +32,6 @@ export default function CatalogPage() {
   const [loading,setLoading]=useState(true);
   const [submitting,setSubmitting]=useState(false);
   const [error,setError]=useState("");
-  const [success,setSuccess]=useState("");
 
   useEffect(()=>{
     let active=true;
@@ -50,7 +48,6 @@ export default function CatalogPage() {
         const catalogPayload=await responses[2].json();
         if(!active)return;
         const orgs:Organization[]=orgPayload.organizations??[];
-        setOrganizations(orgs);
         setOrganizationId(orgs[0]?.id??"");
         setServices(catalogPayload.services??[]);
       }catch(e){if(active)setError(e instanceof Error?e.message:"Erreur de chargement.");}
@@ -67,7 +64,7 @@ export default function CatalogPage() {
   }),[services,platform,category,search]);
 
   function openOrder(service:Service){
-    setSelected(service);setQuantity(service.minQuantity??1);setTargetUrl("");setNote("");setError("");setSuccess("");
+    setSelected(service);setQuantity(service.minQuantity??1);setTargetUrl("");setNote("");setError("");
   }
   async function submitOrder(){
     if(!selected||!organizationId)return;
@@ -92,7 +89,7 @@ export default function CatalogPage() {
       <button onClick={()=>router.push("/orders")} className="rounded-xl border border-white/10 px-3 py-2 text-[10px] text-slate-300">Mes commandes</button>
     </div></header>
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-7">
-      <div className="mb-7"><div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#b7f36b]/15 bg-[#b7f36b]/[.06] px-2.5 py-1 text-[9px] font-semibold text-[#c9f99a]"><ShoppingBag size={11}/> SERVICES DISPONIBLES</div><h1 className="text-2xl font-extrabold sm:text-3xl">Catalogue</h1><p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-slate-500">Prestations actives et validées. Les commandes sont enregistrées pour vérification ; aucun paiement ni traitement fournisseur automatique n'est activé.</p></div>
+      <div className="mb-7"><div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#b7f36b]/15 bg-[#b7f36b]/[.06] px-2.5 py-1 text-[9px] font-semibold text-[#c9f99a]"><ShoppingBag size={11}/> SERVICES DISPONIBLES</div><h1 className="text-2xl font-extrabold sm:text-3xl">Catalogue</h1><p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-slate-500">Prestations actives et validées. Les commandes sont enregistrées pour vérification ; aucun paiement ni traitement fournisseur automatique n&apos;est activé.</p></div>
       <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-white/[.07] bg-white/[.02] p-4 sm:flex-row">
         <div className="relative flex-1"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher une prestation…" className="h-10 w-full rounded-xl border border-white/10 bg-black/10 pl-9 pr-3 text-[11px] outline-none"/></div>
         <div className="relative"><Filter size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><select value={platform} onChange={e=>{setPlatform(e.target.value);setCategory("ALL");}} className="h-10 w-full rounded-xl border border-white/10 bg-[#111a2a] pl-9 pr-3 text-[11px] sm:w-48"><option value="ALL">Toutes les plateformes</option>{platforms.map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select></div>
@@ -114,6 +111,5 @@ export default function CatalogPage() {
       <div className="mt-5 flex items-center justify-between gap-3"><div><div className="text-[9px] text-slate-500">Estimation totale</div><div className="mt-1 text-[15px] font-bold">{selected.basePrice===null?"À déterminer":money((Number(selected.basePrice)*quantity).toFixed(4),selected.currency)}</div></div><button onClick={submitOrder} disabled={submitting||!organizationId||!Number.isInteger(quantity)||quantity<1||(selected.requiresUrl&&!targetUrl.trim())} className="rounded-xl bg-[#b7f36b] px-4 py-3 text-[10px] font-bold text-[#14200b] disabled:opacity-40">{submitting?"Enregistrement…":"Confirmer"}</button></div>
       <p className="mt-3 text-[9px] leading-relaxed text-slate-600">Commande enregistrée en attente de vérification. Aucun débit ni lancement automatique.</p>
     </section></div>}
-    {success&&<div role="status" className="fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-2 rounded-xl border border-emerald-400/20 bg-[#102019] p-4 text-[11px] text-emerald-200"><CheckCircle2 size={15}/>{success}</div>}
   </main>;
 }

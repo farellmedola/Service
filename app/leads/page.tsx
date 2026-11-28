@@ -131,8 +131,11 @@ export default function LeadsPage() {
     }
   }
 
-  const totalPipeline = leads.filter((lead) => !["WON", "LOST"].includes(lead.status))
-    .reduce((sum, lead) => sum + Number(lead.estimatedValue ?? 0), 0);
+  const pipelineTotals = leads.filter((lead) => !["WON", "LOST"].includes(lead.status) && lead.estimatedValue !== null)
+    .reduce<Record<string, number>>((totals, lead) => {
+      totals[lead.currency] = (totals[lead.currency] ?? 0) + Number(lead.estimatedValue);
+      return totals;
+    }, {});
   const wonCount = leads.filter((lead) => lead.status === "WON").length;
 
   return (
@@ -160,7 +163,7 @@ export default function LeadsPage() {
 
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Prospects enregistrés</p><p className="mt-2 text-2xl font-bold">{leads.length}</p></div>
-          <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Valeur estimée du pipeline actif</p><p className="mt-2 text-2xl font-bold">{new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(totalPipeline)}</p></div>
+          <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Valeur estimée du pipeline actif</p><div className="mt-2 space-y-1">{Object.entries(pipelineTotals).length ? Object.entries(pipelineTotals).map(([code, amount]) => <p key={code} className="text-lg font-bold">{new Intl.NumberFormat("fr-FR", { style: "currency", currency: code }).format(amount)}</p>) : <p className="text-lg font-bold">—</p>}</div></div>
           <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Opportunités gagnées</p><p className="mt-2 text-2xl font-bold">{wonCount}</p></div>
         </div>
 

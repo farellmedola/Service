@@ -66,6 +66,6 @@ Les métriques du tableau de bord actuel sont fictives et ne sont pas reliées �
 - Toute mutation du catalogue est enregistrée dans `CatalogAdminAudit` dans la même transaction.
 - Une prestation est créée en brouillon. Son activation exige une plateforme et une catégorie actives ainsi que des conditions de service renseignées. L'approbation juridique/compliance demeure une responsabilité humaine ; ne pas activer une prestation sans vérification des règles officielles du réseau concerné.
 
-Pour promouvoir un compte interne, utiliser une opération d'administration de base de données contrôlée après vérification d'identité, par exemple :
-`UPDATE "User" SET "systemRole" = 'ADMIN' WHERE "email" = 'adresse-interne-verifiee';`
-Ne jamais exposer cette promotion dans une API publique ni utiliser les rôles d'organisation pour la simuler.
+Pour promouvoir le premier compte ADMIN, utiliser exclusivement le script hors ligne depuis un environnement de confiance, après vérification de l'identité et de l'adresse e-mail vérifiée :
+`ADMIN_EMAIL=admin@exemple.com CONFIRM_ADMIN_PROMOTION=YES npm run admin:promote`
+Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune route HTTP de promotion ADMIN. Ne jamais exposer cette opération dans une API publique ni utiliser les rôles d'organisation pour la simuler.

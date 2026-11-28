@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, ArrowLeft, Check, ChevronDown, CircleAlert, Layers3, Plus, RefreshCw, ShieldCheck, Tag, X } from "lucide-react";
+import { Activity, ArrowLeft, Check, CircleAlert, Layers3, Plus, RefreshCw, ShieldCheck, Tag, X } from "lucide-react";
 
 type Platform = { id: string; name: string; slug: string; policyUrl: string | null; isActive: boolean };
 type Category = { id: string; name: string; slug: string; description: string | null; sortOrder: number; isActive: boolean };

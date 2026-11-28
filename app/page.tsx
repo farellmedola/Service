@@ -113,7 +113,7 @@ function App() {
   }
   if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#090d16] text-sm text-slate-400">Chargement de votre espace sécurisé…</div>;
   return <div className="min-h-screen bg-[#090d16]">
-    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} onSelect={(label)=>{if(label==="Commandes") router.push("/orders");}}/>
+    <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} onSelect={(label)=>{if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog");}}/>
     <main className="min-h-screen lg:pl-[254px]">
       <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-white/[.07] bg-[#090d16]/85 px-4 backdrop-blur-xl sm:px-7 lg:px-9">
         <div className="flex items-center gap-3"><button onClick={()=>setMenuOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"><Menu size={17}/></button><div><div className="text-[12px] font-semibold text-slate-100">{active}</div><div className="mt-0.5 hidden text-[9px] text-slate-500 sm:block">Samedi 28 novembre 2026 <span className="mx-1.5 text-slate-700">/</span> Votre espace de croissance</div></div></div>

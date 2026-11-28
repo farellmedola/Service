@@ -108,6 +108,6 @@ export default function CampaignsPage(){
     <p className="mt-3 text-[9px] leading-relaxed text-slate-500">Ce module organise un plan de campagne. Il ne lance aucune publicité et ne mesure aucune dépense ou performance sans connexion officielle.</p>
    </section>
   </div>
-  <div className="mt-5 rounded-xl border border-amber-300/10 bg-amber-300/[.04] p-3 text-[9px] leading-relaxed text-amber-100/70">Les statuts sont des états de préparation interne. Une campagne « prête à examiner » n'est pas une campagne diffusée.</div>
+  <div className="mt-5 rounded-xl border border-amber-300/10 bg-amber-300/[.04] p-3 text-[9px] leading-relaxed text-amber-100/70">Les statuts sont des états de préparation interne. Une campagne « prête à examiner » n&apos;est pas une campagne diffusée.</div>
  </div></main>;
 }

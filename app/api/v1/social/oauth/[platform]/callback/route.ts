@@ -42,9 +42,21 @@ export async function GET(request:NextRequest,context:{params:{platform:string}}
     const tokens = await adapter.exchangeAuthorizationCode({
       code,redirectUri:record.redirectUri,codeVerifier:decryptSocialSecret(record.verifierEncrypted),
     });
-    if (!tokens.accessToken || tokens.accessToken.length>16384) throw new Error("Invalid access token response.");
+    if (!tokens.accessToken || tokens.accessToken.length > 16384) throw new Error("Invalid access token response.");
+    if (tokens.refreshToken && tokens.refreshToken.length > 16384) throw new Error("Invalid refresh token response.");
+    if (!Array.isArray(tokens.scopes) || tokens.scopes.some(scope => typeof scope !== "string" || scope.length > 200)) {
+      throw new Error("Invalid OAuth scopes response.");
+    }
+    if (tokens.expiresAt && !Number.isFinite(tokens.expiresAt.getTime())) throw new Error("Invalid token expiry.");
     const profile = await adapter.getAccountProfile(tokens);
-    if (!profile.platformAccountId || !profile.username) throw new Error("Incomplete account profile.");
+    if (!profile.platformAccountId || profile.platformAccountId.length > 256 || !profile.username || profile.username.length > 200) {
+      throw new Error("Incomplete account profile.");
+    }
+    for (const candidate of [profile.profileUrl, profile.avatarUrl]) {
+      if (!candidate) continue;
+      const parsedUrl = new URL(candidate);
+      if (parsedUrl.protocol !== "https:") throw new Error("Social profile URLs must use HTTPS.");
+    }
     await db.socialConnection.upsert({
       where:{organizationId_platform_platformAccountId:{organizationId:record.organizationId,platform:record.platform,platformAccountId:profile.platformAccountId}},
       create:{
@@ -52,7 +64,7 @@ export async function GET(request:NextRequest,context:{params:{platform:string}}
         platformAccountId:profile.platformAccountId,username:profile.username,
         displayName:profile.displayName??null,profileUrl:profile.profileUrl??null,avatarUrl:profile.avatarUrl??null,
         accessTokenEncrypted:encryptSocialSecret(tokens.accessToken),
-        refreshTokenEncrypted:tokens.refreshToken?encryptSocialSecret(tokens.refreshToken):null,
+        ...(tokens.refreshToken ? {refreshTokenEncrypted:encryptSocialSecret(tokens.refreshToken)} : {}),
         tokenExpiresAt:tokens.expiresAt??null,scopes:tokens.scopes,
       },
       update:{

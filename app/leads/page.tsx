@@ -199,7 +199,7 @@ export default function LeadsPage() {
 
           <section className="h-fit rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-5">
             <h2 className="mb-4 flex items-center gap-2 text-[13px] font-bold"><Plus size={15}/> Nouveau prospect</h2>
-            {!managers.includes(role) ? <p className="text-[10px] leading-relaxed text-slate-500">L'ajout de prospects est réservé aux propriétaires, administrateurs et responsables de l'organisation.</p> :
+            {!managers.includes(role) ? <p className="text-[10px] leading-relaxed text-slate-500">L’ajout de prospects est réservé aux propriétaires, administrateurs et responsables de l’organisation.</p> :
               <form onSubmit={createLead} className="space-y-3">
                 <div><label className="mb-1.5 block text-[10px] text-slate-400">Nom du contact</label><input required minLength={2} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} className="w-full rounded-xl border border-white/10 bg-white/[.03] px-3 py-2.5 text-[11px]"/></div>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -219,7 +219,7 @@ export default function LeadsPage() {
               </form>}
           </section>
         </div>
-        <p className="mt-5 text-[9px] leading-relaxed text-slate-600">Les données de contact sont limitées à l'usage commercial de l'organisation. Respectez le consentement, les règles de prospection et les obligations de protection des données applicables.</p>
+        <p className="mt-5 text-[9px] leading-relaxed text-slate-600">Les données de contact sont limitées à l’usage commercial de l’organisation. Respectez le consentement, les règles de prospection et les obligations de protection des données applicables.</p>
       </div>
     </main>
   );

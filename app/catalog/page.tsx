@@ -24,6 +24,7 @@ export default function CatalogPage() {
   const [organizationId,setOrganizationId]=useState("");
   const [selected,setSelected]=useState<Service|null>(null);
   const [quantity,setQuantity]=useState(1);
+  const [idempotencyKey,setIdempotencyKey]=useState("");
   const [targetUrl,setTargetUrl]=useState("");
   const [note,setNote]=useState("");
   const [search,setSearch]=useState("");
@@ -64,7 +65,7 @@ export default function CatalogPage() {
   }),[services,platform,category,search]);
 
   function openOrder(service:Service){
-    setSelected(service);setQuantity(service.minQuantity??1);setTargetUrl("");setNote("");setError("");
+    setSelected(service);setQuantity(service.minQuantity??1);setIdempotencyKey(crypto.randomUUID());setTargetUrl("");setNote("");setError("");
   }
   async function submitOrder(){
     if(!selected||!organizationId)return;
@@ -72,7 +73,7 @@ export default function CatalogPage() {
     try{
       const response=await fetch("/api/v1/orders",{
         method:"POST",
-        headers:{"Content-Type":"application/json","Idempotency-Key":crypto.randomUUID()},
+        headers:{"Content-Type":"application/json","Idempotency-Key":idempotencyKey},
         body:JSON.stringify({organizationId,serviceId:selected.id,quantity,...(targetUrl.trim()?{targetUrl:targetUrl.trim()}:{}),...(note.trim()?{customerNote:note.trim()}:{})})
       });
       const payload=await response.json().catch(()=>({}));

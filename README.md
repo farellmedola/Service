@@ -110,3 +110,11 @@ Le script refuse les comptes inexistants ou non vérifiés. Il n'existe aucune r
 ## Vérification des adresses e-mail
 
 Les invitations d’équipe ne peuvent être acceptées que par un compte dont l’adresse e-mail a été vérifiée et correspond exactement à l’adresse invitée. L’inscription et la connexion sont disponibles, mais le flux de vérification et l’envoi transactionnel d’e-mails ne sont pas encore activés : ils nécessitent un fournisseur d’e-mail réel et ses identifiants. En attendant cette intégration, l’acceptation des invitations échoue volontairement pour les comptes non vérifiés ; ne pas contourner cette vérification en production.
+
+
+## Réseaux sociaux — contrats d’intégration
+
+- `lib/social/contracts.ts` définit les contrats communs pour OAuth, profil de compte, publication et lecture des statistiques.
+- `lib/social/registry.ts` est vide par défaut ; aucune connexion sociale ni publication n’est simulée.
+- Les futures intégrations devront utiliser les API officielles, les permissions OAuth minimales, le contrôle des scopes, le chiffrement des jetons au repos, la rotation/révocation et les limites propres à chaque plateforme.
+- Une intégration ne sera activée qu’après configuration des identifiants développeur, validation OAuth par la plateforme et tests sur un compte autorisé. Aucun mot de passe de réseau social ne doit être demandé aux utilisateurs.

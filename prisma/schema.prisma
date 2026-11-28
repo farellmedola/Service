@@ -78,6 +78,15 @@ enum ContentPlatform {
   MULTI_CHANNEL
 }
 
+enum SocialNetwork {
+  FACEBOOK
+  INSTAGRAM
+  TIKTOK
+  LINKEDIN
+  YOUTUBE
+  X
+}
+
 enum ContentStatus {
   DRAFT
   PLANNED
@@ -117,6 +126,8 @@ model User {
   createdOrganizationInvites OrganizationInvite[] @relation("OrganizationInviteCreator")
   createdContentPosts ContentPost[] @relation("ContentPostCreator")
   createdCampaigns Campaign[] @relation("CampaignCreator")
+  socialConnections SocialConnection[] @relation("SocialConnectionCreator")
+  socialOAuthStates SocialOAuthState[]
 }
 
 model Organization {
@@ -130,6 +141,8 @@ model Organization {
   invites     OrganizationInvite[]
   contentPosts ContentPost[]
   campaigns Campaign[]
+  socialConnections SocialConnection[]
+  socialOAuthStates SocialOAuthState[]
 }
 
 model Membership {
@@ -359,4 +372,47 @@ model Campaign {
 
   @@index([organizationId, status, updatedAt])
   @@index([organizationId, startsAt, endsAt])
+}
+
+
+model SocialConnection {
+  id                    String       @id @default(cuid())
+  organizationId        String
+  createdById           String
+  platform              SocialNetwork
+  platformAccountId     String
+  username              String
+  displayName           String?
+  profileUrl            String?
+  avatarUrl             String?
+  accessTokenEncrypted  String       @db.Text
+  refreshTokenEncrypted String?      @db.Text
+  tokenExpiresAt        DateTime?
+  scopes                String[]     @default([])
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+  organization           Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy              User         @relation("SocialConnectionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, platform, platformAccountId])
+  @@index([organizationId, platform])
+}
+
+model SocialOAuthState {
+  id                String       @id @default(cuid())
+  stateHash         String       @unique @db.VarChar(64)
+  organizationId    String
+  userId            String
+  platform          SocialNetwork
+  redirectUri       String
+  verifierEncrypted String       @db.Text
+  scopes            String[]     @default([])
+  expiresAt         DateTime
+  consumedAt        DateTime?
+  createdAt         DateTime     @default(now())
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
 }

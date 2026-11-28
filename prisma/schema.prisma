@@ -128,6 +128,7 @@ model User {
   createdCampaigns Campaign[] @relation("CampaignCreator")
   socialConnections SocialConnection[] @relation("SocialConnectionCreator")
   socialOAuthStates SocialOAuthState[]
+  leads Lead[]
 }
 
 model Organization {
@@ -143,6 +144,7 @@ model Organization {
   campaigns Campaign[]
   socialConnections SocialConnection[]
   socialOAuthStates SocialOAuthState[]
+  leads Lead[]
 }
 
 model Membership {
@@ -425,4 +427,46 @@ model RateLimitBucket {
   expiresAt  DateTime
 
   @@index([expiresAt])
+}
+
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
+
+enum LeadSource {
+  WEBSITE
+  SOCIAL
+  REFERRAL
+  CAMPAIGN
+  MANUAL
+  OTHER
+}
+
+model Lead {
+  id               String     @id @default(cuid())
+  organizationId   String
+  createdById      String
+  name             String
+  email            String?
+  phone            String?
+  company          String?
+  source           LeadSource @default(MANUAL)
+  status           LeadStatus @default(NEW)
+  estimatedValue   Decimal?   @db.Decimal(14, 2)
+  currency         String     @default("XAF") @db.VarChar(3)
+  notes            String?
+  nextFollowUpAt   DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy        User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status, updatedAt])
+  @@index([organizationId, nextFollowUpAt])
 }

@@ -55,7 +55,7 @@ Une demande de commande est créée au statut `PENDING_REVIEW` et conserve un in
 Aucune commande n'est débitée, transmise à un fournisseur ou déclarée payée par cette API. Les responsables peuvent faire progresser les commandes selon une machine à états stricte ; les statuts PAID et REFUNDED sont interdits à cette API et réservés aux futurs webhooks de paiement/remboursement vérifiés. Chaque transition autorisée est enregistrée dans la même transaction que le changement de statut, avec protection contre les mises à jour concurrentes.
 
 ## État fonctionnel
-Les indicateurs de commandes du tableau de bord sont calculés à partir des données réellement enregistrées. Aucun paiement, fournisseur SMM ou compte social réel n'est activé.
+Les métriques du tableau de bord actuel sont fictives et ne sont pas reliées à l'API. Aucun paiement, fournisseur SMM ou compte social réel n'est activé.
 
 ## Administration globale du catalogue
 
@@ -66,6 +66,6 @@ Les indicateurs de commandes du tableau de bord sont calculés à partir des don
 - Toute mutation du catalogue est enregistrée dans `CatalogAdminAudit` dans la même transaction.
 - Une prestation est créée en brouillon. Son activation exige une plateforme et une catégorie actives ainsi que des conditions de service renseignées. L'approbation juridique/compliance demeure une responsabilité humaine ; ne pas activer une prestation sans vérification des règles officielles du réseau concerné.
 
-Pour promouvoir un compte interne, utiliser le script d'administration depuis un environnement de confiance après vérification d'identité et accès à la base :
-`ADMIN_EMAIL=adresse-interne-verifiee@example.com CONFIRM_ADMIN_PROMOTION=YES npm run admin:promote`
-Le script ne promeut que l'adresse explicitement fournie et ne doit jamais être exposé via une route publique. Ne jamais utiliser les rôles d'organisation pour simuler un rôle global.
+Pour promouvoir un compte interne, utiliser une opération d'administration de base de données contrôlée après vérification d'identité, par exemple :
+`UPDATE "User" SET "systemRole" = 'ADMIN' WHERE "email" = 'adresse-interne-verifiee';`
+Ne jamais exposer cette promotion dans une API publique ni utiliser les rôles d'organisation pour la simuler.

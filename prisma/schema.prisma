@@ -68,6 +68,22 @@ enum OrderEventActor {
   PROVIDER
 }
 
+enum ContentPlatform {
+  FACEBOOK
+  INSTAGRAM
+  TIKTOK
+  LINKEDIN
+  YOUTUBE
+  X
+  MULTI_CHANNEL
+}
+
+enum ContentStatus {
+  DRAFT
+  PLANNED
+  CANCELLED
+}
+
 model User {
   id                 String       @id @default(cuid())
   email              String       @unique
@@ -84,6 +100,7 @@ model User {
   adminActions       UserAdminAudit[]    @relation("UserAdminActor")
   adminChanges       UserAdminAudit[]    @relation("UserAdminTarget")
   createdOrganizationInvites OrganizationInvite[] @relation("OrganizationInviteCreator")
+  createdContentPosts ContentPost[] @relation("ContentPostCreator")
 }
 
 model Organization {
@@ -95,6 +112,7 @@ model Organization {
   memberships Membership[]
   orders      Order[]
   invites     OrganizationInvite[]
+  contentPosts ContentPost[]
 }
 
 model Membership {
@@ -281,4 +299,23 @@ model OrganizationInvite {
   @@index([organizationId, createdAt])
   @@index([organizationId, email, expiresAt])
   @@index([expiresAt])
+}
+
+
+model ContentPost {
+  id             String          @id @default(cuid())
+  organizationId String
+  createdById    String
+  title          String
+  body           String
+  platform       ContentPlatform
+  status         ContentStatus   @default(DRAFT)
+  scheduledAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy      User            @relation("ContentPostCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, scheduledAt])
+  @@index([organizationId, status, updatedAt])
 }

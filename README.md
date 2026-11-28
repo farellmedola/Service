@@ -118,3 +118,12 @@ Les invitations d’équipe ne peuvent être acceptées que par un compte dont l
 - `lib/social/registry.ts` est vide par défaut ; aucune connexion sociale ni publication n’est simulée.
 - Les futures intégrations devront utiliser les API officielles, les permissions OAuth minimales, le contrôle des scopes, le chiffrement des jetons au repos, la rotation/révocation et les limites propres à chaque plateforme.
 - Une intégration ne sera activée qu’après configuration des identifiants développeur, validation OAuth par la plateforme et tests sur un compte autorisé. Aucun mot de passe de réseau social ne doit être demandé aux utilisateurs.
+
+
+## Calendrier éditorial
+
+- Les brouillons et publications planifiées sont enregistrés par organisation dans PostgreSQL.
+- Les entrées sont cloisonnées par appartenance à l'organisation et les mutations sont protégées contre les requêtes cross-origin.
+- Les statuts « Planifié » et « Brouillon » décrivent le planning éditorial uniquement : aucune publication n'est envoyée à un réseau social tant qu'une intégration OAuth officielle n'est pas configurée.
+- Les statuts « Publié » et les métriques ne sont pas falsifiés ou modifiables depuis ce module.
+- API : `GET/POST /api/v1/content`, `PATCH/DELETE /api/v1/content/:contentId`.

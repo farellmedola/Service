@@ -11,7 +11,7 @@ Plateforme SaaS internationale de croissance digitale, gestion social media, cam
 
 ## Démarrage local
 1. Installer Node.js 20 LTS.
-2. Copier `.env.example` vers `.env` et renseigner PostgreSQL + un secret aléatoire.
+2. Copier `.env.example` vers `.env` et renseigner `DATABASE_URL` (pooler), `DIRECT_URL` (connexion directe pour les migrations) et un secret aléatoire.
 3. Installer les dépendances : `npm install`
 4. Générer le client Prisma : `npm run db:generate`
 5. Appliquer les migrations : `npm run db:migrate`

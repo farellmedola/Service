@@ -46,13 +46,6 @@ export default function AuthPage() {
     <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#b7f36b]/[.07] blur-3xl" />
     <div className="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-violet-500/[.08] blur-3xl" />
     <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-white/[.09] bg-[#0e1522] shadow-2xl lg:grid-cols-[1fr_.9fr]">
-      <section className="hidden flex-col justify-between border-r border-white/[.07] bg-[radial-gradient(circle_at_15%_15%,rgba(183,243,107,.12),transparent_42%)] p-10 lg:flex">
-        <div>
-          <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b]"><Zap size={20} fill="currentColor" /></div><div className="text-sm font-extrabold tracking-[.14em]">FARELL<span className="text-[#b7f36b]">BOOST</span></div></div>
-          <div className="mt-24 max-w-sm"><div className="text-[10px] font-bold tracking-[.25em] text-[#c9f99a]">GROWTH OPERATING SYSTEM</div><h1 className="mt-4 font-[Manrope] text-4xl font-extrabold leading-tight">La croissance digitale, pilotée avec méthode.</h1><p className="mt-5 text-sm leading-7 text-slate-400">Centralisez vos campagnes, vos réseaux sociaux et votre acquisition client dans un espace de travail unique.</p></div>
-        </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500"><ShieldCheck size={15} className="text-[#b7f36b]" /> Session protégée · Farell Industry</div>
-      </section>
       <section className="p-6 sm:p-10 lg:p-12">
         <div className="mb-9 flex items-center gap-3 lg:hidden"><div className="grid h-9 w-9 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b]"><Zap size={18} fill="currentColor" /></div><div className="text-sm font-extrabold tracking-[.12em]">FARELL<span className="text-[#b7f36b]">BOOST</span></div></div>
         <div className="text-xs font-semibold uppercase tracking-[.2em] text-[#c9f99a]">{mode === "login" ? "Bienvenue" : "Démarrer"}</div>
@@ -73,6 +66,13 @@ export default function AuthPage() {
           <button disabled={loading} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#b7f36b] text-sm font-bold text-[#14200b] transition hover:bg-[#c9f99a] disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Traitement…" : mode === "login" ? "Se connecter" : "Créer mon compte"}{!loading && <ArrowRight size={16} />}</button>
         </form>
         <p className="mt-7 text-center text-[11px] leading-5 text-slate-500">En continuant, vous acceptez les conditions d&apos;utilisation et la politique de confidentialité de FARELL BOOST.</p>
+      </section>
+      <section className="hidden flex-col justify-between border-l border-white/[.07] bg-[radial-gradient(circle_at_15%_15%,rgba(183,243,107,.12),transparent_42%)] p-10 lg:flex">
+        <div>
+          <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b]"><Zap size={20} fill="currentColor" /></div><div className="text-sm font-extrabold tracking-[.14em]">FARELL<span className="text-[#b7f36b]">BOOST</span></div></div>
+          <div className="mt-24 max-w-sm"><div className="text-[10px] font-bold tracking-[.25em] text-[#c9f99a]">GROWTH OPERATING SYSTEM</div><h1 className="mt-4 font-[Manrope] text-4xl font-extrabold leading-tight">La croissance digitale, pilotée avec méthode.</h1><p className="mt-5 text-sm leading-7 text-slate-400">Centralisez vos campagnes, vos réseaux sociaux et votre acquisition client dans un espace de travail unique.</p></div>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-slate-500"><ShieldCheck size={15} className="text-[#b7f36b]" /> Session protégée · Farell Industry</div>
       </section>
     </div>
   </main>;

@@ -207,7 +207,14 @@ export async function PATCH(request: NextRequest) {
       if (data.minQuantity != null && data.maxQuantity != null && data.minQuantity > data.maxQuantity) {
         return jsonError("La quantité minimale ne peut pas dépasser la quantité maximale.", 400);
       }
-      if (data.complianceStatus) {\n        if (access.user.systemRole !== "ADMIN") return jsonError("Seul un administrateur global peut valider la conformité.", 403);\n        if (!data.complianceNotes) return jsonError("Une note de contrôle d’au moins 10 caractères est obligatoire.", 400);\n        const current = await db.catalogService.findUnique({ where: { id: body.id }, include: { platform: true } });\n        if (!current) return jsonError("Prestation introuvable.", 404);\n        if (data.complianceStatus === "APPROVED" && (!current.platform.policyUrl?.trim() || !current.terms?.trim())) return jsonError("Renseignez la politique officielle et les conditions avant validation.", 409);\n      }\n      if (data.status === "ACTIVE") {
+      if (data.complianceStatus) {
+        if (access.user.systemRole !== "ADMIN") return jsonError("Seul un administrateur global peut valider la conformité.", 403);
+        if (!data.complianceNotes) return jsonError("Une note de contrôle d’au moins 10 caractères est obligatoire.", 400);
+        const current = await db.catalogService.findUnique({ where: { id: body.id }, include: { platform: true } });
+        if (!current) return jsonError("Prestation introuvable.", 404);
+        if (data.complianceStatus === "APPROVED" && (!current.platform.policyUrl?.trim() || !current.terms?.trim())) return jsonError("Renseignez la politique officielle et les conditions avant validation.", 409);
+      }
+      if (data.status === "ACTIVE") {
         if (access.user.systemRole !== "ADMIN") {
           return jsonError("Seul un administrateur global peut approuver et activer une prestation.", 403);
         }

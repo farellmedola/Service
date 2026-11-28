@@ -225,6 +225,7 @@ export async function PATCH(request: NextRequest) {
         if (!current.terms?.trim()) {
           return jsonError("Des conditions de prestation doivent être renseignées avant activation.", 409);
         }
+        if (current.complianceStatus !== "APPROVED") return jsonError("La conformité doit être approuvée avant activation.", 409);
       }
       const { basePrice, ...rest } = data;
       const updated = await db.$transaction(async (tx) => {

@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email, systemRole: user.systemRole } });
+    return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } });
   } catch (error) {
     safeError(error);
     return jsonError("Impossible de vérifier la session.", 500);

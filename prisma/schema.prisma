@@ -15,6 +15,27 @@ enum MembershipRole {
   BILLING
 }
 
+enum CatalogServiceType {
+  ORGANIC_GROWTH
+  PAID_ADVERTISING
+  CONTENT_PRODUCTION
+  ANALYTICS
+  CONSULTING
+  OTHER
+}
+
+enum CatalogServiceStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum FulfillmentMode {
+  MANUAL
+  API
+}
+
 model User {
   id            String       @id @default(cuid())
   email         String       @unique
@@ -58,4 +79,57 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model Platform {
+  id          String           @id @default(cuid())
+  name        String
+  slug        String           @unique
+  policyUrl   String?
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  services    CatalogService[]
+
+  @@index([isActive, name])
+}
+
+model ServiceCategory {
+  id          String           @id @default(cuid())
+  name        String
+  slug        String           @unique
+  description String?
+  sortOrder   Int              @default(0)
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  services    CatalogService[]
+
+  @@index([isActive, sortOrder])
+}
+
+model CatalogService {
+  id              String               @id @default(cuid())
+  name            String
+  slug            String               @unique
+  description     String
+  platformId      String
+  categoryId      String
+  serviceType     CatalogServiceType
+  status          CatalogServiceStatus @default(DRAFT)
+  fulfillmentMode FulfillmentMode      @default(MANUAL)
+  currency        String               @default("USD") @db.VarChar(3)
+  basePrice       Decimal?             @db.Decimal(12, 4)
+  minQuantity     Int?
+  maxQuantity     Int?
+  requiresUrl     Boolean              @default(false)
+  terms           String?
+  sortOrder       Int                  @default(0)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  platform        Platform             @relation(fields: [platformId], references: [id], onDelete: Restrict)
+  category        ServiceCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([status, platformId, categoryId])
+  @@index([status, sortOrder, name])
 }

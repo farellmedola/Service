@@ -24,18 +24,17 @@ Plateforme SaaS internationale de croissance digitale, gestion social media, cam
 - `POST /api/v1/auth/logout` — révoque la session.
 - `GET /api/v1/organizations` — liste les organisations de l'utilisateur.
 - `POST /api/v1/organizations` — crée une organisation et attribue le rôle OWNER.
+- `GET /api/v1/catalog` — retourne les services actifs, avec filtres facultatifs `platform`, `category` et `q`.
 
-### Exemple d'inscription
-```json
-{
-  "name": "Nom utilisateur",
-  "email": "user@example.com",
-  "password": "une-phrase-de-passe-longue",
-  "organizationName": "Mon agence"
-}
-```
+Le catalogue est volontairement vide au départ. Les nouveaux services sont créés en statut `DRAFT` et ne deviennent visibles que lorsqu'ils sont validés puis activés. Les services associés à une plateforme inactive ou à une catégorie inactive restent masqués. Les prix sont stockés en décimal exact et renvoyés sous forme de chaîne pour éviter les erreurs d'arrondi JavaScript.
 
-Les cookies de session sont HTTP-only, SameSite=Lax et Secure en production. Les mots de passe sont hachés avec bcrypt (coût 12). Les sessions peuvent être révoquées côté serveur. Les organisations sont isolées par appartenance et les rôles sont stockés en base.
+## Sécurité et règles de catalogue
+- Les cookies de session sont HTTP-only, SameSite=Lax et Secure en production.
+- Les mots de passe sont hachés avec bcrypt (coût 12). Les sessions peuvent être révoquées côté serveur.
+- Les organisations sont isolées par appartenance et les rôles sont stockés en base.
+- Vérifier les règles officielles de chaque plateforme avant d'activer une prestation. Ne pas publier de services de faux abonnés, faux likes, vues artificielles ou engagement manipulé lorsqu'ils sont interdits.
+- Ne pas connecter les paiements ni les fournisseurs SMM avant validation contractuelle, sécurité et conformité.
+- Ne jamais publier de secrets dans Git ou dans le frontend.
 
 ## Avant une mise en production
 - Configurer un rate limiter distribué (Redis/Upstash ou WAF) sur inscription et connexion.
@@ -43,8 +42,6 @@ Les cookies de session sont HTTP-only, SameSite=Lax et Secure en production. Les
 - Ajouter des tests automatisés, une politique de sauvegarde/restauration et une supervision.
 - Ajouter un contrôle RBAC systématique à chaque nouveau module et une journalisation d'audit.
 - Définir les règles de rétention, confidentialité et conformité selon les pays desservis.
-- Ne pas connecter les paiements ni les fournisseurs SMM avant validation contractuelle, sécurité et conformité.
-- Ne jamais publier de secrets dans Git ou dans le frontend.
 
-## Données de démonstration
+## État fonctionnel
 Les métriques du tableau de bord actuel sont fictives et ne sont pas reliées à l'API. Aucun paiement, commande fournisseur ou compte social réel n'est activé.

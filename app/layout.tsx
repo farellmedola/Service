@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Farell Boost — Growth, made measurable",
-  description: "The operating system for social growth, campaigns and client acquisition.",
+  title: "FARELL BOOST — Pilotez votre croissance",
+  description: "La plateforme de pilotage de vos campagnes, prospects, contenus et commandes.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

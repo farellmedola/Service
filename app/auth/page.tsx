@@ -92,18 +92,10 @@ export default function AuthPage() {
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2 border-t border-white/20 pt-5 text-[10px] font-medium tracking-[.04em] text-white/70">
-          <ShieldCheck size={14} className="text-[#b7f36b]" />
-          Un espace de travail conçu par Farell Industry
-        </div>
       </section>
 
       <section className="flex min-h-[590px] items-center justify-center bg-[#fbfcfd] px-6 py-12 sm:px-10 lg:min-h-screen lg:px-12 xl:px-20">
         <div className="w-full max-w-[440px]">
-          <div className="mb-10 flex items-center gap-2 text-[11px] font-semibold tracking-[.12em] text-[#718096] lg:hidden">
-            <span className="h-2 w-2 rounded-full bg-[#8acb45]" />
-            FARELL BOOST
-          </div>
 
           <div className="mb-9">
             <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#6d8c4c]">
@@ -184,9 +176,6 @@ export default function AuthPage() {
             </p>
           </div>
 
-          <p className="mt-8 text-center text-[10px] leading-5 text-[#9aa4b2]">
-            © {new Date().getFullYear()} FARELL BOOST · BY FARELL INDUSTRY
-          </p>
         </div>
       </section>
     </main>

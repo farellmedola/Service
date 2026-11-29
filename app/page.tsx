@@ -86,6 +86,7 @@ function App() {
   const [dashboardOrders,setDashboardOrders]=useState<DashboardOrder[]>([]);
   const [dashboardLeads,setDashboardLeads]=useState<DashboardLead[]>([]);
   const [dashboardCampaigns,setDashboardCampaigns]=useState<DashboardCampaign[]>([]);
+  const [dueFollowUpCount,setDueFollowUpCount]=useState(0);
   const [dataLoading,setDataLoading]=useState(true);
   const [dataError,setDataError]=useState("");
   useEffect(() => {
@@ -113,9 +114,17 @@ function App() {
         const [ordersPayload, leadsPayload, campaignsPayload] = await Promise.all([
           ordersResponse.json(), leadsResponse.json(), campaignsResponse.json()
         ]);
+        const leads: DashboardLead[] = leadsPayload.leads ?? [];
+        const now = Date.now();
+        const dueCount = leads.filter(lead =>
+          lead.nextFollowUpAt &&
+          new Date(lead.nextFollowUpAt).getTime() <= now &&
+          !["WON", "LOST"].includes(lead.status)
+        ).length;
         if (mounted) {
           setDashboardOrders(ordersPayload.orders ?? []);
-          setDashboardLeads(leadsPayload.leads ?? []);
+          setDashboardLeads(leads);
+          setDueFollowUpCount(dueCount);
           setDashboardCampaigns(campaignsPayload.campaigns ?? []);
         }
       } catch (error) {
@@ -132,7 +141,6 @@ function App() {
     router.refresh();
   }
   const activeLeadCount = dashboardLeads.filter(lead => ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL"].includes(lead.status)).length;
-  const dueFollowUpCount = dashboardLeads.filter(lead => lead.nextFollowUpAt && new Date(lead.nextFollowUpAt).getTime() <= Date.now() && !["WON", "LOST"].includes(lead.status)).length;
   const activeCampaignCount = dashboardCampaigns.filter(campaign => campaign.status !== "ARCHIVED").length;
   const normalizedSearch = search.trim().toLocaleLowerCase("fr-FR");
   const visibleOrders = dashboardOrders.filter(order => {

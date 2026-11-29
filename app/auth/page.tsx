@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Zap } from "lucide-react";
 
 const fieldClass =
   "h-[50px] w-full rounded-[10px] border border-[#dce2e9] bg-white px-4 text-[14px] text-[#172235] outline-none transition placeholder:text-[#9aa4b2] hover:border-[#b7c2ce] focus:border-[#8acb45] focus:ring-4 focus:ring-[#b7f36b]/20";

@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, Zap } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 
 const fieldClass =
   "h-[50px] w-full rounded-[10px] border border-[#dce2e9] bg-white px-4 text-[14px] text-[#172235] outline-none transition placeholder:text-[#9aa4b2] hover:border-[#b7c2ce] focus:border-[#8acb45] focus:ring-4 focus:ring-[#b7f36b]/20";
@@ -62,22 +62,18 @@ export default function AuthPage() {
             "linear-gradient(180deg, rgba(8,17,30,.18) 0%, rgba(8,17,30,.18) 38%, rgba(8,17,30,.88) 100%), url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=85')",
         }}
       >
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-[11px] bg-[#b7f36b] text-[#172235]">
-            <Zap size={19} fill="currentColor" />
-          </div>
-          <div>
-            <div className="font-[Manrope] text-[14px] font-extrabold tracking-[.12em]">
-              FARELL<span className="text-[#b7f36b]">BOOST</span>
-            </div>
-            <div className="mt-1 text-[9px] font-semibold tracking-[.18em] text-white/65">
-              BY FARELL INDUSTRY
-            </div>
-          </div>
+        <div className="relative z-10 w-full max-w-[390px]">
+          <img
+            src="/farell-boost-logo.svg"
+            alt="FARELL BOOST"
+            className="h-auto w-full"
+            width="620"
+            height="150"
+          />
         </div>
 
         <div className="relative z-10 max-w-[420px] pb-2">
-          <div className="mb-5 h-[3px] w-12 rounded-full bg-[#b7f36b]" />
+
           <h1 className="font-[Manrope] text-[34px] font-extrabold leading-[1.12] tracking-[-.04em] sm:text-[42px] xl:text-[50px]">
             {mode === "login" ? (
               <>Bienvenue<br />à nouveau.</>

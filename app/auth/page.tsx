@@ -4,8 +4,8 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, ShieldCheck, Zap } from "lucide-react";
 
-const inputClass =
-  "h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-sm text-white outline-none transition placeholder:text-slate-600 hover:border-white/20 focus:border-[#b7f36b]/70 focus:ring-4 focus:ring-[#b7f36b]/[.08]";
+const fieldClass =
+  "h-[50px] w-full rounded-[10px] border border-[#dce2e9] bg-white px-4 text-[14px] text-[#172235] outline-none transition placeholder:text-[#9aa4b2] hover:border-[#b7c2ce] focus:border-[#8acb45] focus:ring-4 focus:ring-[#b7f36b]/20";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -22,7 +22,6 @@ export default function AuthPage() {
     event.preventDefault();
     setError("");
     setLoading(true);
-
     try {
       const response = await fetch(
         "/api/v1/auth/" + (mode === "login" ? "login" : "register"),
@@ -37,9 +36,7 @@ export default function AuthPage() {
         },
       );
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(payload.error || "Une erreur est survenue.");
-      }
+      if (!response.ok) throw new Error(payload.error || "Une erreur est survenue.");
 
       const requestedNext = new URLSearchParams(window.location.search).get("next");
       const safeNext =
@@ -56,215 +53,142 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="auth-page min-h-screen bg-[#090d16] px-4 py-5 text-white sm:px-6 sm:py-8">
-      <div className="mx-auto grid min-h-[min(820px,calc(100vh-2.5rem))] w-full max-w-[1180px] overflow-hidden rounded-[26px] border border-white/[.09] bg-[#0e1522] shadow-[0_32px_100px_rgba(0,0,0,.38)] lg:grid-cols-[.94fr_1.06fr]">
-        <section className="flex items-center justify-center px-6 py-9 sm:px-10 lg:px-12 xl:px-16">
-          <div className="w-full max-w-[410px]">
-            <div className="mb-10 flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b] shadow-[0_8px_24px_rgba(183,243,107,.14)]">
-                <Zap size={19} fill="currentColor" />
-              </div>
-              <div>
-                <div className="font-[Manrope] text-[14px] font-extrabold tracking-[.13em]">
-                  FARELL<span className="text-[#b7f36b]">BOOST</span>
-                </div>
-                <div className="mt-1 text-[9px] font-semibold tracking-[.2em] text-slate-500">
-                  BY FARELL INDUSTRY
-                </div>
-              </div>
+    <main className="min-h-screen bg-white text-[#172235] lg:grid lg:min-h-screen lg:grid-cols-[42%_58%]">
+      <section
+        aria-label="Bienvenue dans FARELL BOOST"
+        className="relative flex min-h-[310px] flex-col justify-between overflow-hidden bg-[#101b2b] bg-cover bg-center px-7 py-7 text-white sm:min-h-[390px] sm:px-10 sm:py-9 lg:min-h-screen lg:px-12 lg:py-11 xl:px-16"
+        style={{
+          backgroundImage:
+            "linear-gradient(180deg, rgba(8,17,30,.18) 0%, rgba(8,17,30,.18) 38%, rgba(8,17,30,.88) 100%), url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1800&q=85')",
+        }}
+      >
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="grid h-10 w-10 place-items-center rounded-[11px] bg-[#b7f36b] text-[#172235]">
+            <Zap size={19} fill="currentColor" />
+          </div>
+          <div>
+            <div className="font-[Manrope] text-[14px] font-extrabold tracking-[.12em]">
+              FARELL<span className="text-[#b7f36b]">BOOST</span>
             </div>
+            <div className="mt-1 text-[9px] font-semibold tracking-[.18em] text-white/65">
+              BY FARELL INDUSTRY
+            </div>
+          </div>
+        </div>
 
-            <div className="text-[10px] font-bold uppercase tracking-[.2em] text-[#c9f99a]">
-              {mode === "login" ? "Espace de travail" : "Créer un espace"}
-            </div>
-            <h1 className="mt-3 font-[Manrope] text-[30px] font-bold leading-tight tracking-[-.035em] text-white sm:text-[34px]">
-              {mode === "login" ? "Content de vous revoir." : "Lancez votre espace."}
-            </h1>
-            <p className="mt-3 max-w-[360px] text-[13px] leading-6 text-slate-400">
-              {mode === "login"
-                ? "Connectez-vous pour retrouver vos campagnes, vos prospects et votre activité."
-                : "Créez votre compte et configurez l’espace de travail de votre organisation."}
+        <div className="relative z-10 max-w-[420px] pb-2">
+          <div className="mb-5 h-[3px] w-12 rounded-full bg-[#b7f36b]" />
+          <h1 className="font-[Manrope] text-[34px] font-extrabold leading-[1.12] tracking-[-.04em] sm:text-[42px] xl:text-[50px]">
+            {mode === "login" ? (
+              <>Bienvenue<br />à nouveau.</>
+            ) : (
+              <>Votre espace,<br />votre croissance.</>
+            )}
+          </h1>
+          <p className="mt-4 max-w-[340px] text-[14px] leading-7 text-white/78 sm:text-[15px]">
+            {mode === "login"
+              ? "Connectez-vous pour accéder à votre espace de travail et piloter votre activité digitale."
+              : "Créez votre espace de travail et réunissez vos opérations marketing au même endroit."}
+          </p>
+        </div>
+
+        <div className="relative z-10 flex items-center gap-2 border-t border-white/20 pt-5 text-[10px] font-medium tracking-[.04em] text-white/70">
+          <ShieldCheck size={14} className="text-[#b7f36b]" />
+          Un espace de travail conçu par Farell Industry
+        </div>
+      </section>
+
+      <section className="flex min-h-[590px] items-center justify-center bg-[#fbfcfd] px-6 py-12 sm:px-10 lg:min-h-screen lg:px-12 xl:px-20">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-10 flex items-center gap-2 text-[11px] font-semibold tracking-[.12em] text-[#718096] lg:hidden">
+            <span className="h-2 w-2 rounded-full bg-[#8acb45]" />
+            FARELL BOOST
+          </div>
+
+          <div className="mb-9">
+            <p className="text-[11px] font-bold uppercase tracking-[.17em] text-[#6d8c4c]">
+              {mode === "login" ? "Espace de travail" : "Inscription"}
             </p>
-
-            <div className="mt-8 grid grid-cols-2 rounded-xl border border-white/[.08] bg-[#090f19] p-1">
-              <button
-                type="button"
-                onClick={() => { setMode("login"); setError(""); }}
-                aria-pressed={mode === "login"}
-                className={"h-10 rounded-lg text-xs font-semibold transition " + (
-                  mode === "login"
-                    ? "bg-[#202b3b] text-white shadow-sm"
-                    : "text-slate-500 hover:text-slate-300"
-                )}
-              >
-                Connexion
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMode("register"); setError(""); }}
-                aria-pressed={mode === "register"}
-                className={"h-10 rounded-lg text-xs font-semibold transition " + (
-                  mode === "register"
-                    ? "bg-[#202b3b] text-white shadow-sm"
-                    : "text-slate-500 hover:text-slate-300"
-                )}
-              >
-                Inscription
-              </button>
-            </div>
-
-            <form onSubmit={submit} className="mt-6 space-y-4">
-              {mode === "register" && (
-                <>
-                  <label className="block">
-                    <span className="mb-2 block text-[11px] font-semibold text-slate-300">Nom complet</span>
-                    <input
-                      required
-                      minLength={2}
-                      maxLength={80}
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      autoComplete="name"
-                      className={inputClass}
-                      placeholder="Votre nom"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-2 block text-[11px] font-semibold text-slate-300">Organisation</span>
-                    <input
-                      required
-                      minLength={2}
-                      maxLength={100}
-                      value={organizationName}
-                      onChange={(event) => setOrganizationName(event.target.value)}
-                      className={inputClass}
-                      placeholder="Nom de votre entreprise"
-                    />
-                  </label>
-                </>
-              )}
-
-              <label className="block">
-                <span className="mb-2 block text-[11px] font-semibold text-slate-300">Adresse e-mail</span>
-                <input
-                  required
-                  type="email"
-                  maxLength={254}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email"
-                  className={inputClass}
-                  placeholder="vous@entreprise.com"
-                />
-              </label>
-
-              <label className="block">
-                <span className="mb-2 block text-[11px] font-semibold text-slate-300">Mot de passe</span>
-                <div className="relative">
-                  <input
-                    required
-                    minLength={mode === "register" ? 12 : 1}
-                    maxLength={128}
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    autoComplete={mode === "login" ? "current-password" : "new-password"}
-                    className={inputClass + " pr-12"}
-                    placeholder={mode === "register" ? "12 caractères minimum" : "Votre mot de passe"}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                    className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-500 transition hover:bg-white/[.06] hover:text-white"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </label>
-
-              {error && (
-                <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[.07] px-3 py-3 text-xs leading-5 text-rose-300">
-                  {error}
-                </p>
-              )}
-
-              <button
-                disabled={loading}
-                className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#b7f36b] px-4 text-[13px] font-bold text-[#14200b] shadow-[0_8px_24px_rgba(183,243,107,.12)] transition hover:bg-[#c9f99a] hover:shadow-[0_10px_30px_rgba(183,243,107,.18)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b7f36b]/25 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {loading
-                  ? "Traitement en cours…"
-                  : mode === "login"
-                    ? "Se connecter"
-                    : "Créer mon compte"}
-                {!loading && <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />}
-              </button>
-            </form>
-
-            <div className="mt-8 flex items-start gap-2.5 border-t border-white/[.07] pt-5">
-              <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#b7f36b]" />
-              <p className="text-[10px] leading-5 text-slate-500">
-                Vos accès sont protégés. En continuant, vous acceptez les conditions d’utilisation et la politique de confidentialité de FARELL BOOST.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          aria-label="Présentation de FARELL BOOST"
-          className="auth-visual relative order-first flex min-h-[280px] flex-col justify-between overflow-hidden border-b border-white/[.08] bg-cover bg-center p-7 sm:p-9 lg:order-none lg:min-h-[760px] lg:border-b-0 lg:border-l lg:p-11"
-          style={{
-            backgroundImage:
-              "linear-gradient(180deg, rgba(7,12,20,.26) 0%, rgba(7,12,20,.52) 48%, rgba(7,12,20,.96) 100%), url('https://images.unsplash.com/photo-1603201667230-bd139210db18?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=1800')",
-          }}
-        >
-          <div className="relative z-10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b]">
-                <Zap size={19} fill="currentColor" />
-              </div>
-              <div className="font-[Manrope] text-[13px] font-extrabold tracking-[.14em]">
-                FARELL<span className="text-[#b7f36b]">BOOST</span>
-              </div>
-            </div>
-            <span className="rounded-full border border-white/20 bg-black/20 px-3 py-1.5 text-[9px] font-semibold tracking-[.13em] text-white/80 backdrop-blur-sm">
-              FARELL INDUSTRY
-            </span>
-          </div>
-
-          <div className="relative z-10 max-w-[470px] pb-2">
-            <div className="mb-4 text-[10px] font-bold tracking-[.24em] text-[#c9f99a]">
-              GROWTH OPERATING SYSTEM
-            </div>
-            <h2 className="font-[Manrope] text-[34px] font-extrabold leading-[1.13] tracking-[-.04em] text-white sm:text-[42px] lg:text-[48px]">
-              La croissance digitale, pilotée avec méthode.
+            <h2 className="mt-3 font-[Manrope] text-[32px] font-extrabold tracking-[-.045em] text-[#172235] sm:text-[36px]">
+              {mode === "login" ? "Connexion" : "Créer un compte"}
             </h2>
-            <p className="mt-5 max-w-[390px] text-[13px] leading-7 text-slate-200/90">
-              Centralisez vos campagnes, vos réseaux sociaux et votre acquisition client dans un espace de travail conçu pour avancer avec clarté.
+            <p className="mt-2 text-[14px] leading-6 text-[#778395]">
+              {mode === "login"
+                ? "Saisissez vos identifiants pour continuer."
+                : "Renseignez les informations de votre organisation."}
             </p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {["Campagnes", "Prospection", "Pilotage"].map((item) => (
-                <span key={item} className="rounded-full border border-white/20 bg-black/20 px-3 py-2 text-[10px] font-medium text-white/85 backdrop-blur-sm">
-                  {item}
-                </span>
-              ))}
-            </div>
           </div>
 
-          <div className="relative z-10 flex items-center justify-between gap-4 border-t border-white/20 pt-5 text-[10px] text-white/70">
-            <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-[#b7f36b]" /> Session sécurisée</span>
-            <a
-              href="https://unsplash.com/photos/people-collaborating-in-modern-office-workspace-UpsEF48wAgk"
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-white/40 underline-offset-4 transition hover:text-white"
-            >
-              Photo : Cherrydeck / Unsplash
-            </a>
+          <form onSubmit={submit} className="space-y-5">
+            {mode === "register" && (
+              <>
+                <label className="block">
+                  <span className="mb-2 block text-[12px] font-semibold text-[#344256]">Nom complet</span>
+                  <input required minLength={2} maxLength={80} value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    autoComplete="name" className={fieldClass} placeholder="Votre nom complet" />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[12px] font-semibold text-[#344256]">Organisation</span>
+                  <input required minLength={2} maxLength={100} value={organizationName}
+                    onChange={(event) => setOrganizationName(event.target.value)}
+                    className={fieldClass} placeholder="Nom de votre organisation" />
+                </label>
+              </>
+            )}
+
+            <label className="block">
+              <span className="mb-2 block text-[12px] font-semibold text-[#344256]">Adresse e-mail</span>
+              <input required type="email" maxLength={254} value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email" className={fieldClass} placeholder="nom@entreprise.com" />
+            </label>
+
+            <label className="block">
+              <span className="mb-2 block text-[12px] font-semibold text-[#344256]">Mot de passe</span>
+              <div className="relative">
+                <input required minLength={mode === "register" ? 12 : 1} maxLength={128}
+                  type={showPassword ? "text" : "password"} value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  className={fieldClass + " pr-12"}
+                  placeholder={mode === "register" ? "12 caractères minimum" : "Votre mot de passe"} />
+                <button type="button" onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                  className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-[#8793a3] transition hover:bg-[#f0f3f6] hover:text-[#172235]">
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </label>
+
+            {error && (
+              <p role="alert" className="rounded-lg border border-[#e7b5b5] bg-[#fff4f3] px-3 py-3 text-[12px] leading-5 text-[#a43f3f]">
+                {error}
+              </p>
+            )}
+
+            <button disabled={loading}
+              className="group mt-2 flex h-[50px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#a8e85c] px-4 text-[14px] font-bold text-[#172235] shadow-[0_5px_14px_rgba(130,190,65,.18)] transition hover:bg-[#b7f36b] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#a8e85c]/30 disabled:cursor-not-allowed disabled:opacity-60">
+              {loading ? "Traitement en cours…" : mode === "login" ? "Se connecter" : "Créer mon compte"}
+              {!loading && <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />}
+            </button>
+          </form>
+
+          <div className="mt-7 border-t border-[#e8ecf0] pt-6 text-center">
+            <p className="text-[13px] text-[#778395]">
+              {mode === "login" ? "Vous n'avez pas encore de compte ?" : "Vous avez déjà un compte ?"}
+              <button type="button" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}
+                className="ml-1.5 font-bold text-[#537c2d] underline-offset-4 hover:underline">
+                {mode === "login" ? "Créer un compte" : "Se connecter"}
+              </button>
+            </p>
           </div>
-        </section>
-      </div>
+
+          <p className="mt-8 text-center text-[10px] leading-5 text-[#9aa4b2]">
+            © {new Date().getFullYear()} FARELL BOOST · BY FARELL INDUSTRY
+          </p>
+        </div>
+      </section>
     </main>
   );
 }

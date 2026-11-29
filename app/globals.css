@@ -121,3 +121,25 @@ main p {
     transition-duration: .01ms !important;
   }
 }
+
+/* Shared product surfaces: consistent hierarchy across workspace routes. */
+main :is(section, article).rounded-2xl {
+  background-color: rgba(17, 26, 40, .82);
+  border-color: var(--fb-border);
+}
+main article.rounded-xl {
+  border-color: var(--fb-border);
+}
+main h1 {
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+main button:not(:disabled) {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+}
+main :is(input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}

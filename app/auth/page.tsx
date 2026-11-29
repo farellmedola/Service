@@ -69,12 +69,12 @@ export default function AuthPage() {
       </section>
       <section
         aria-label="Équipe professionnelle en réunion"
-        className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden border-l border-white/[.07] bg-cover bg-center p-10 lg:flex"
+        className="relative order-first flex min-h-[280px] flex-col justify-between overflow-hidden border-b border-white/[.07] bg-cover bg-center p-6 sm:p-8 lg:order-none lg:min-h-[650px] lg:border-b-0 lg:border-l lg:p-10"
         style={{ backgroundImage: "linear-gradient(180deg, rgba(7,12,20,.28) 0%, rgba(7,12,20,.52) 48%, rgba(7,12,20,.94) 100%), url('https://images.unsplash.com/photo-1603201667230-bd139210db18?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDA%3D&ixlib=rb-4.1.0&q=85&w=1800')" }}
       >
         <div className="relative z-10">
           <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b]"><Zap size={20} fill="currentColor" /></div><div className="text-sm font-extrabold tracking-[.14em]">FARELL<span className="text-[#b7f36b]">BOOST</span></div></div>
-          <div className="mt-24 max-w-sm"><div className="text-[10px] font-bold tracking-[.25em] text-[#c9f99a]">GROWTH OPERATING SYSTEM</div><h1 className="mt-4 font-[Manrope] text-4xl font-extrabold leading-tight">La croissance digitale, pilotée avec méthode.</h1><p className="mt-5 text-sm leading-7 text-slate-200">Centralisez vos campagnes, vos réseaux sociaux et votre acquisition client dans un espace de travail unique.</p></div>
+          <div className="mt-12 max-w-sm lg:mt-24"><div className="text-[10px] font-bold tracking-[.25em] text-[#c9f99a]">GROWTH OPERATING SYSTEM</div><h1 className="mt-4 font-[Manrope] text-4xl font-extrabold leading-tight">La croissance digitale, pilotée avec méthode.</h1><p className="mt-5 text-sm leading-7 text-slate-200">Centralisez vos campagnes, vos réseaux sociaux et votre acquisition client dans un espace de travail unique.</p></div>
         </div>
         <div className="relative z-10 flex flex-col gap-2 text-xs text-slate-200">
           <div className="flex items-center gap-2"><ShieldCheck size={15} className="text-[#b7f36b]" /> Session protégée · Farell Industry</div>

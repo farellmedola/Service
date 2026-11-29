@@ -313,7 +313,7 @@ export default function CalendarPage() {
                 <div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-[#d8ffb0]">{formatTime(post.scheduledAt!)}</span><span className="text-[10px] text-slate-500">{labels[post.platform] ?? post.platform}</span></div>
                 <h3 className="mt-2 text-sm font-semibold text-slate-100">{post.title}</h3>
                 <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-xs leading-relaxed text-slate-500">{post.body}</p>
-                <div className="mt-3 flex items-center justify-between border-t border-white/[.06] pt-2"><button onClick={() => editPost(post)} className="text-[11px] font-medium text-slate-300 hover:text-white">Modifier</button><button disabled={busy} onClick={() => void cancel(post.id)} className="text-[11px] text-amber-300 hover:text-amber-200 disabled:opacity-40">Annuler la date</button></div>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/[.06] pt-2"><button onClick={() => editPost(post)} className="text-[11px] font-medium text-slate-300 hover:text-white">Modifier</button><div className="flex items-center gap-3"><button disabled={busy} onClick={() => void cancel(post.id)} className="text-[11px] text-amber-300 hover:text-amber-200 disabled:opacity-40">Annuler la date</button><button disabled={busy} onClick={() => void remove(post.id)} aria-label={"Supprimer " + post.title} className="text-slate-500 transition hover:text-rose-300 disabled:opacity-40"><Trash2 size={13}/></button></div></div>
               </article>)}</div>}
             </section>
 

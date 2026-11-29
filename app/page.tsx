@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Activity, Bell, CalendarDays, ChevronDown, ChevronRight,
   CircleHelp, FileText, Globe2, LayoutDashboard, LifeBuoy, Link2,

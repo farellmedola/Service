@@ -21,6 +21,14 @@ const sources = [
 const managers = ["OWNER", "ADMIN", "MANAGER"];
 const label = (values: string[][], key: string) => values.find(([value]) => value === key)?.[1] ?? key;
 
+function formatCurrency(amount: number, currency: string) {
+  try {
+    return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(amount);
+  } catch {
+    return `${amount.toLocaleString("fr-FR")} ${currency}`;
+  }
+}
+
 export default function LeadsPage() {
   const router = useRouter();
   const [organizations, setOrganizations] = useState<Organization[]>([]);
@@ -163,7 +171,7 @@ export default function LeadsPage() {
 
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Prospects enregistrés</p><p className="mt-2 text-2xl font-bold">{leads.length}</p></div>
-          <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Valeur estimée du pipeline actif</p><div className="mt-2 space-y-1">{Object.entries(pipelineTotals).length ? Object.entries(pipelineTotals).map(([code, amount]) => <p key={code} className="text-lg font-bold">{new Intl.NumberFormat("fr-FR", { style: "currency", currency: code }).format(amount)}</p>) : <p className="text-lg font-bold">—</p>}</div></div>
+          <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Valeur estimée du pipeline actif</p><div className="mt-2 space-y-1">{Object.entries(pipelineTotals).length ? Object.entries(pipelineTotals).map(([code, amount]) => <p key={code} className="text-lg font-bold">{formatCurrency(amount, code)}</p>) : <p className="text-lg font-bold">—</p>}</div></div>
           <div className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><p className="text-[10px] text-slate-500">Opportunités gagnées</p><p className="mt-2 text-2xl font-bold">{wonCount}</p></div>
         </div>
 
@@ -182,7 +190,7 @@ export default function LeadsPage() {
                     <span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-400">{label(statuses, lead.status)}</span>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[10px] text-slate-500">
-                    <span>{label(sources, lead.source)}{lead.estimatedValue !== null ? " · " + new Intl.NumberFormat("fr-FR", { style: "currency", currency: lead.currency }).format(Number(lead.estimatedValue)) : ""}</span>
+                    <span>{label(sources, lead.source)}{lead.estimatedValue !== null ? " · " + formatCurrency(Number(lead.estimatedValue), lead.currency) : ""}</span>
                     {lead.nextFollowUpAt && <span>Relance : {new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(lead.nextFollowUpAt))}</span>}
                   </div>
                   {lead.notes && <p className="mt-2 whitespace-pre-wrap text-[10px] leading-relaxed text-slate-500">{lead.notes}</p>}

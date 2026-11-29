@@ -23,12 +23,17 @@ const navigation: NavItem[] = [
   { label: "Facturation", icon: Wallet, section: "BUSINESS", available: false },
 ];
 function Logo() {
-  return <div className="flex items-center gap-3">
-    <div className="relative grid h-9 w-9 place-items-center rounded-xl bg-[#b7f36b] text-[#10180b] shadow-[0_0_28px_rgba(183,243,107,.18)]">
-      <Zap size={19} strokeWidth={2.7} fill="currentColor" />
+  return (
+    <div className="flex min-w-0 items-center">
+      <img
+        src="/farell-boost-logo.svg"
+        alt="FARELL BOOST"
+        width="620"
+        height="150"
+        className="h-auto w-[188px] max-w-full object-contain"
+      />
     </div>
-    <div className="leading-none"><div className="font-[Manrope] text-[15px] font-extrabold tracking-[.13em]">FARELL<span className="text-[#b7f36b]">BOOST</span></div><div className="mt-1.5 text-[9px] font-semibold tracking-[.22em] text-slate-500">GROWTH PLATFORM</div></div>
-  </div>;
+  );
 }
 
 function Sidebar({ active, setActive, open, onClose, onSelect, isStaff, isAdmin, userName, organizationName }: { active: string; setActive: (v:string)=>void; open:boolean; onClose:()=>void; onSelect: (v:string)=>void; isStaff:boolean; isAdmin:boolean; userName:string; organizationName:string }) {
@@ -142,6 +147,9 @@ function App() {
   }
   const activeLeadCount = dashboardLeads.filter(lead => ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL"].includes(lead.status)).length;
   const activeCampaignCount = dashboardCampaigns.filter(campaign => campaign.status !== "ARCHIVED").length;
+  const activeOrderCount = dashboardOrders.filter(order =>
+    ["PENDING_REVIEW", "AWAITING_PAYMENT", "PAID", "QUEUED", "IN_PROGRESS", "PARTIALLY_COMPLETED"].includes(order.status)
+  ).length;
   const normalizedSearch = search.trim().toLocaleLowerCase("fr-FR");
   const visibleOrders = dashboardOrders.filter(order => {
     if (!normalizedSearch) return true;
@@ -173,7 +181,7 @@ function App() {
               {label:"Prospects actifs",value:activeLeadCount,detail:"Opportunités non clôturées",icon:Users},
               {label:"Relances à effectuer",value:dueFollowUpCount,detail:"Échéances atteintes ou dépassées",icon:CalendarDays},
               {label:"Campagnes préparées",value:activeCampaignCount,detail:"Campagnes non archivées",icon:Target},
-              {label:"Commandes enregistrées",value:dashboardOrders.length,detail:"Toutes les commandes de l’espace",icon:FileText},
+              {label:"Commandes actives",value:activeOrderCount,detail:"À traiter ou en cours d’exécution",icon:FileText},
             ].map(metric=><div key={metric.label} className="glass metric-glow rounded-2xl p-4 sm:p-5"><div className="flex items-center justify-between"><div className="text-[11px] font-medium text-slate-400">{metric.label}</div><div className="grid h-8 w-8 place-items-center rounded-xl border border-white/[.07] bg-white/[.035] text-slate-300"><metric.icon size={15}/></div></div><div className="mt-4 font-[Manrope] text-[27px] font-bold tracking-tight text-slate-100">{dataLoading?"—":metric.value.toLocaleString("fr-FR")}</div><div className="mt-2 text-[10px] text-slate-500">{metric.detail}</div></div>)}
           </div>
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(290px,.85fr)]">
@@ -191,6 +199,32 @@ function App() {
             </div>
             <div className="space-y-4">
               <section className="glass rounded-2xl p-5"><div className="text-[13px] font-semibold">Configuration de l’espace</div><p className="mt-1 text-[10px] text-slate-500">Fonctionnalités à connecter pour exploiter la plateforme.</p><div className="mt-4 space-y-3">{[{icon:Link2,title:"Comptes sociaux",desc:"Connexion OAuth via les API officielles"},{icon:CalendarDays,title:"Calendrier éditorial",desc:"Planification et publication autorisée"},{icon:Target,title:"Campagnes et acquisition",desc:"Suivi des campagnes et des prospects"}].map(item=><div key={item.title} className="flex gap-3"><div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/[.04] text-slate-400"><item.icon size={14}/></div><div><div className="text-[10px] font-semibold text-slate-200">{item.title}</div><div className="mt-0.5 text-[9px] text-slate-500">{item.desc}</div></div></div>)}</div></section>
+              <section className="glass rounded-2xl p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-[13px] font-semibold text-slate-100">Accès rapides</div>
+                    <p className="mt-1 text-[10px] text-slate-500">Passez directement à l’action.</p>
+                  </div>
+                  <ChevronRight size={15} className="text-slate-500" />
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {[
+                    { label: "Ajouter un prospect", icon: Users, href: "/leads" },
+                    { label: "Préparer une campagne", icon: Target, href: "/campaigns" },
+                    { label: "Planifier un contenu", icon: CalendarDays, href: "/calendar" },
+                    { label: "Connecter un réseau", icon: Link2, href: "/social" },
+                  ].map(action => (
+                    <button
+                      key={action.label}
+                      onClick={() => router.push(action.href)}
+                      className="flex min-h-[72px] flex-col items-start justify-between rounded-xl border border-white/[.08] bg-white/[.025] p-3 text-left transition hover:border-[#b7f36b]/25 hover:bg-[#b7f36b]/[.05]"
+                    >
+                      <action.icon size={15} className="text-[#c9f99a]" />
+                      <span className="text-[10px] font-medium leading-snug text-slate-300">{action.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
               <section className="relative overflow-hidden rounded-2xl border border-[#b7f36b]/15 bg-gradient-to-br from-[#b7f36b]/[.12] via-[#17251b] to-[#111827] p-5"><div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-[#b7f36b]/10 blur-2xl"/><div className="relative"><div className="flex items-center gap-2 text-[#c9f99a]"><Sparkles size={15}/><span className="text-[11px] font-bold">FARELL BOOST</span></div><p className="mt-2 text-[12px] font-semibold leading-relaxed text-white">Une croissance qui se pilote. Pas qui se devine.</p><p className="mt-1.5 text-[10px] leading-relaxed text-slate-400">Les indicateurs s&apos;activent à mesure que vos services et intégrations réels sont configurés.</p></div></section>
             </div>
           </div>

@@ -30,7 +30,6 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ or
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const organizationId = organizationId;
     const access = await accessToOrganization(user.id, organizationId);
     if ("error" in access) return access.error;
 
@@ -63,7 +62,6 @@ export async function POST(request: NextRequest, context: { params: Promise<{ or
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const organizationId = organizationId;
     const access = await accessToOrganization(user.id, organizationId, true);
     if ("error" in access) return access.error;
 
@@ -113,7 +111,6 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const organizationId = organizationId;
     const access = await accessToOrganization(user.id, organizationId, true);
     if ("error" in access) return access.error;
     const inviteId = request.nextUrl.searchParams.get("inviteId");

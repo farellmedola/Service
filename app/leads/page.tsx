@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BriefcaseBusiness, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, CalendarClock, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 
 type Organization = { id: string; name: string; role: string };
 type Lead = {

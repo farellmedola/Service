@@ -27,7 +27,8 @@ const leadSelect = {
   createdBy: { select: { id: true, name: true } },
 };
 
-export async function PATCH(request: NextRequest, { params }: { params: { leadId: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ leadId: string }> }) {
+  const { leadId } = await params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   try {
@@ -40,7 +41,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { leadId
     if (!managers.includes(membership.role as typeof managers[number])) {
       return jsonError("Droits insuffisants pour modifier les prospects.", 403);
     }
-    const existing = await db.lead.findFirst({ where: { id: params.leadId, organizationId } });
+    const existing = await db.lead.findFirst({ where: { id: leadId, organizationId } });
     if (!existing) return jsonError("Prospect introuvable.", 404);
 
     const parsed = updateSchema.safeParse(await request.json().catch(() => null));
@@ -73,7 +74,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { leadId
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { leadId: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ leadId: string }> }) {
+  const { leadId } = await params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   try {
@@ -86,7 +88,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { leadI
     if (!managers.includes(membership.role as typeof managers[number])) {
       return jsonError("Droits insuffisants pour supprimer les prospects.", 403);
     }
-    const result = await db.lead.deleteMany({ where: { id: params.leadId, organizationId } });
+    const result = await db.lead.deleteMany({ where: { id: leadId, organizationId } });
     if (!result.count) return jsonError("Prospect introuvable.", 404);
     return NextResponse.json({ success: true });
   } catch (error) {

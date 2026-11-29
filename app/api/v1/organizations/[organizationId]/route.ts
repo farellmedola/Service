@@ -11,11 +11,12 @@ export const runtime = "nodejs";
 const schema = z.object({ name: z.string().trim().min(2).max(100) }).strict();
 const canManage = (role: MembershipRole) => role === "OWNER" || role === "ADMIN";
 
-export async function GET(_request: NextRequest, context: { params: { organizationId: string } }) {
+export async function GET(_request: NextRequest, context: { params: Promise<{ organizationId: string }> }) {
+  const { organizationId } = await context.params;
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const membership = await getOrganizationAccess(user.id, context.params.organizationId);
+    const membership = await getOrganizationAccess(user.id, organizationId);
     if (!membership) return jsonError("Organisation introuvable.", 404);
     const organization = await db.organization.findUnique({
       where: { id: membership.organizationId },
@@ -28,13 +29,14 @@ export async function GET(_request: NextRequest, context: { params: { organizati
   }
 }
 
-export async function PATCH(request: NextRequest, context: { params: { organizationId: string } }) {
+export async function PATCH(request: NextRequest, context: { params: Promise<{ organizationId: string }> }) {
+  const { organizationId } = await context.params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const membership = await getOrganizationAccess(user.id, context.params.organizationId);
+    const membership = await getOrganizationAccess(user.id, organizationId);
     if (!membership) return jsonError("Organisation introuvable.", 404);
     if (!canManage(membership.role)) return jsonError("Seuls le propriétaire et les administrateurs peuvent modifier l’organisation.", 403);
 

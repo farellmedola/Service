@@ -17,8 +17,9 @@ function returnToApp(request: NextRequest,result:"connected"|"error",reason?:str
   return NextResponse.redirect(target);
 }
 
-export async function GET(request:NextRequest,context:{params:{platform:string}}) {
-  const platform = context.params.platform.toLowerCase();
+export async function GET(request:NextRequest,context:{params:Promise<{platform:string}>}) {
+  const { platform: routePlatform } = await context.params;
+  const platform = routePlatform.toLowerCase();
   if (!allowed.includes(platform)) return returnToApp(request,"error","unsupported_platform");
   if (request.nextUrl.searchParams.has("error")) return returnToApp(request,"error","provider_denied");
   const code = request.nextUrl.searchParams.get("code");

@@ -25,11 +25,12 @@ async function accessToOrganization(userId: string, organizationId: string, requ
   return { membership } as const;
 }
 
-export async function GET(_request: NextRequest, context: { params: { organizationId: string } }) {
+export async function GET(_request: NextRequest, context: { params: Promise<{ organizationId: string }> }) {
+  const { organizationId } = await context.params;
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const organizationId = context.params.organizationId;
+    const organizationId = organizationId;
     const access = await accessToOrganization(user.id, organizationId);
     if ("error" in access) return access.error;
 
@@ -55,13 +56,14 @@ export async function GET(_request: NextRequest, context: { params: { organizati
   }
 }
 
-export async function POST(request: NextRequest, context: { params: { organizationId: string } }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ organizationId: string }> }) {
+  const { organizationId } = await context.params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const organizationId = context.params.organizationId;
+    const organizationId = organizationId;
     const access = await accessToOrganization(user.id, organizationId, true);
     if ("error" in access) return access.error;
 
@@ -104,13 +106,14 @@ export async function POST(request: NextRequest, context: { params: { organizati
   }
 }
 
-export async function DELETE(request: NextRequest, context: { params: { organizationId: string } }) {
+export async function DELETE(request: NextRequest, context: { params: Promise<{ organizationId: string }> }) {
+  const { organizationId } = await context.params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
-    const organizationId = context.params.organizationId;
+    const organizationId = organizationId;
     const access = await accessToOrganization(user.id, organizationId, true);
     if ("error" in access) return access.error;
     const inviteId = request.nextUrl.searchParams.get("inviteId");

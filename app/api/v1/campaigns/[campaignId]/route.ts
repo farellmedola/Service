@@ -17,12 +17,13 @@ const schema=z.object({
  landingUrl:z.string().url().max(2048).nullable().optional(),notes:z.string().trim().max(5000).nullable().optional(),
 }).strict().refine(value=>Object.keys(value).length>0,"Aucune modification fournie");
 
-export async function PATCH(request:NextRequest,context:{params:{campaignId:string}}) {
+export async function PATCH(request:NextRequest,context:{params:Promise<{campaignId:string}>}) {
+ const { campaignId } = await context.params;
  const originError=assertSameOrigin(request); if(originError)return originError;
  try {
   const user=await getCurrentUser(); if(!user)return jsonError("Authentification requise.",401);
   const parsed=schema.safeParse(await request.json().catch(()=>null)); if(!parsed.success)return jsonError("Modifications invalides.",400);
-  const current=await db.campaign.findUnique({where:{id:context.params.campaignId},select:{id:true,organizationId:true,startsAt:true,endsAt:true}});
+  const current=await db.campaign.findUnique({where:{id:campaignId},select:{id:true,organizationId:true,startsAt:true,endsAt:true}});
   if(!current)return jsonError("Campagne introuvable.",404);
   const membership=await getOrganizationAccess(user.id,current.organizationId);
   if(!membership)return jsonError("Campagne introuvable.",404);
@@ -37,11 +38,12 @@ export async function PATCH(request:NextRequest,context:{params:{campaignId:stri
  } catch(error) { safeError(error); return jsonError("Impossible de modifier la campagne.",500); }
 }
 
-export async function DELETE(request:NextRequest,context:{params:{campaignId:string}}) {
+export async function DELETE(request:NextRequest,context:{params:Promise<{campaignId:string}>}) {
+ const { campaignId } = await context.params;
  const originError=assertSameOrigin(request); if(originError)return originError;
  try {
   const user=await getCurrentUser(); if(!user)return jsonError("Authentification requise.",401);
-  const current=await db.campaign.findUnique({where:{id:context.params.campaignId},select:{id:true,organizationId:true}});
+  const current=await db.campaign.findUnique({where:{id:campaignId},select:{id:true,organizationId:true}});
   if(!current)return jsonError("Campagne introuvable.",404);
   const membership=await getOrganizationAccess(user.id,current.organizationId);
   if(!membership)return jsonError("Campagne introuvable.",404);

@@ -16,7 +16,8 @@ const updateSchema = z.object({
   scheduledAt: z.string().datetime().nullable().optional(),
 }).strict().refine(value => Object.keys(value).length > 0, "Aucune modification fournie");
 
-export async function PATCH(request: NextRequest, context: { params: { contentId: string } }) {
+export async function PATCH(request: NextRequest, context: { params: Promise<{ contentId: string }> }) {
+  const { contentId } = await context.params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
 
@@ -28,7 +29,7 @@ export async function PATCH(request: NextRequest, context: { params: { contentId
     if (!parsed.success) return jsonError("Modifications invalides.", 400);
 
     const current = await db.contentPost.findUnique({
-      where: { id: context.params.contentId },
+      where: { id: contentId },
       select: { id: true, organizationId: true, createdById: true, status: true, scheduledAt: true },
     });
     if (!current) return jsonError("Contenu introuvable.", 404);
@@ -74,7 +75,8 @@ export async function PATCH(request: NextRequest, context: { params: { contentId
   }
 }
 
-export async function DELETE(request: NextRequest, context: { params: { contentId: string } }) {
+export async function DELETE(request: NextRequest, context: { params: Promise<{ contentId: string }> }) {
+  const { contentId } = await context.params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
 
@@ -83,7 +85,7 @@ export async function DELETE(request: NextRequest, context: { params: { contentI
     if (!user) return jsonError("Authentification requise.", 401);
 
     const current = await db.contentPost.findUnique({
-      where: { id: context.params.contentId },
+      where: { id: contentId },
       select: { id: true, organizationId: true, createdById: true },
     });
     if (!current) return jsonError("Contenu introuvable.", 404);

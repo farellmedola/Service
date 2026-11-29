@@ -8,8 +8,9 @@ export const runtime = "nodejs";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { orderId: string } },
+  { params }: { params: Promise<{ orderId: string }> },
 ) {
+  const { orderId } = await params;
   try {
     const user = await getCurrentUser();
     if (!user) return jsonError("Authentification requise.", 401);
@@ -21,7 +22,7 @@ export async function GET(
     if (!membership) return jsonError("Commande introuvable.", 404);
 
     const order = await db.order.findFirst({
-      where: { id: params.orderId, organizationId },
+      where: { id: orderId, organizationId },
       select: {
         id: true,
         status: true,

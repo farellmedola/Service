@@ -29,8 +29,9 @@ const ALLOWED_TRANSITIONS: Partial<Record<OrderStatus, OrderStatus[]>> = {
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { orderId: string } },
+  { params }: { params: Promise<{ orderId: string }> },
 ) {
+  const { orderId } = await params;
   const originError = assertSameOrigin(request);
   if (originError) return originError;
 
@@ -50,7 +51,7 @@ export async function PATCH(
 
     const result = await db.$transaction(async (tx) => {
       const current = await tx.order.findFirst({
-        where: { id: params.orderId, organizationId },
+        where: { id: orderId, organizationId },
         select: { id: true, status: true },
       });
 
@@ -102,7 +103,7 @@ export async function PATCH(
     }
 
     return NextResponse.json({
-      orderId: params.orderId,
+      orderId: orderId,
       previousStatus: result.previousStatus,
       status: result.event.status,
       event: result.event,

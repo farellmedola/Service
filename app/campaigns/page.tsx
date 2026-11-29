@@ -22,7 +22,7 @@ export default function CampaignsPage(){
  const [objective,setObjective]=useState("LEAD_GENERATION");
  const [selectedChannels,setSelectedChannels]=useState<string[]>(["FACEBOOK","INSTAGRAM"]);
  const [budget,setBudget]=useState("");
- const [currency,setCurrency]=useState("USD");
+ const [currency,setCurrency]=useState("XAF");
  const [startsAt,setStartsAt]=useState("");
  const [endsAt,setEndsAt]=useState("");
  const [landingUrl,setLandingUrl]=useState("");
@@ -56,7 +56,14 @@ export default function CampaignsPage(){
  function toggleChannel(channel:string){setSelectedChannels(old=>old.includes(channel)?old.filter(x=>x!==channel):[...old,channel]);}
 
  async function save(event:React.FormEvent){
-  event.preventDefault();setBusy(true);setError("");setMessage("");
+  event.preventDefault();
+  if(startsAt&&endsAt&&new Date(endsAt).getTime()<new Date(startsAt).getTime()){
+   setError("La date de fin doit être postérieure à la date de début.");return;
+  }
+  if(budget.trim()&&(!Number.isFinite(Number(budget))||Number(budget)<0)){
+   setError("Le budget doit être un montant positif valide.");return;
+  }
+  setBusy(true);setError("");setMessage("");
   try{
    const payload={organizationId,name,objective,channels:selectedChannels,status:"DRAFT",budgetAmount:budget.trim()?Number(budget):null,budgetCurrency:currency,startsAt:startsAt?new Date(startsAt).toISOString():null,endsAt:endsAt?new Date(endsAt).toISOString():null,landingUrl:landingUrl.trim()||null,notes:notes.trim()||null};
    const res=await fetch("/api/v1/campaigns",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});

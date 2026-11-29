@@ -247,9 +247,9 @@ export default function CalendarPage() {
             </select>
           </div>
           <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#0b111c] p-1">
-            <button aria-label="Mois précédent" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"><ChevronLeft size={16}/></button>
+            <button aria-label="Mois précédent" onClick={() => { const next = new Date(month.getFullYear(), month.getMonth() - 1, 1); setMonth(next); setSelectedDay(localKey(next)); }} className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"><ChevronLeft size={16}/></button>
             <div className="min-w-[145px] text-center text-sm font-semibold capitalize text-slate-200">{monthLabel}</div>
-            <button aria-label="Mois suivant" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"><ChevronRight size={16}/></button>
+            <button aria-label="Mois suivant" onClick={() => { const next = new Date(month.getFullYear(), month.getMonth() + 1, 1); setMonth(next); setSelectedDay(localKey(next)); }} className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"><ChevronRight size={16}/></button>
           </div>
           <button onClick={() => { const now = new Date(); setMonth(new Date(now.getFullYear(), now.getMonth(), 1)); setSelectedDay(localKey(now)); }} className="h-10 rounded-lg border border-white/10 px-3 text-xs font-medium text-slate-300 hover:bg-white/5">Aujourd’hui</button>
           <label className="min-w-[160px] flex-1 sm:flex-none">

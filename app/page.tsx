@@ -7,7 +7,7 @@ import {
   Activity, Bell, CalendarDays, ChevronDown, ChevronRight,
   CircleHelp, FileText, Globe2, LayoutDashboard, LifeBuoy, Link2,
   Menu, Plus, Search, Settings2, ShieldCheck, Sparkles, Target,
-  Users, Wallet, X, Zap
+  Users, Wallet, X
 } from "lucide-react";
 
 type NavItem = { label: string; icon: React.ElementType; section: string; available: boolean };

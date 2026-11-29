@@ -60,6 +60,8 @@ type DashboardOrder = {
   items: Array<{ serviceName: string; platformName: string; quantity: number }>;
   events?: Array<{ status: string; message: string | null; createdAt: string }>;
 };
+type DashboardLead = { id: string; status: string; nextFollowUpAt: string | null };
+type DashboardCampaign = { id: string; status: string };
 const statusLabels: Record<string, string> = {
   PENDING_REVIEW: "À vérifier", AWAITING_PAYMENT: "En attente de paiement",
   PAID: "Payée", QUEUED: "En file d'attente", IN_PROGRESS: "En cours",
@@ -82,6 +84,8 @@ function App() {
   const [notice,setNotice]=useState(false);
   const [search,setSearch]=useState("");
   const [dashboardOrders,setDashboardOrders]=useState<DashboardOrder[]>([]);
+  const [dashboardLeads,setDashboardLeads]=useState<DashboardLead[]>([]);
+  const [dashboardCampaigns,setDashboardCampaigns]=useState<DashboardCampaign[]>([]);
   const [dataLoading,setDataLoading]=useState(true);
   const [dataError,setDataError]=useState("");
   useEffect(() => {
@@ -98,10 +102,22 @@ function App() {
         const organizationId = orgPayload.organizations?.[0]?.id;
         if (!organizationId) return;
         if (mounted) setOrganizationName(orgPayload.organizations?.[0]?.name ?? "Votre organisation");
-        const ordersResponse = await fetch(`/api/v1/orders?organizationId=${encodeURIComponent(organizationId)}`, { cache: "no-store" });
-        if (!ordersResponse.ok) throw new Error("Impossible de charger les commandes.");
-        const ordersPayload = await ordersResponse.json();
-        if (mounted) setDashboardOrders(ordersPayload.orders ?? []);
+        const [ordersResponse, leadsResponse, campaignsResponse] = await Promise.all([
+          fetch(`/api/v1/orders?organizationId=${encodeURIComponent(organizationId)}`, { cache: "no-store" }),
+          fetch(`/api/v1/leads?organizationId=${encodeURIComponent(organizationId)}`, { cache: "no-store" }),
+          fetch(`/api/v1/campaigns?organizationId=${encodeURIComponent(organizationId)}`, { cache: "no-store" })
+        ]);
+        if (!ordersResponse.ok || !leadsResponse.ok || !campaignsResponse.ok) {
+          throw new Error("Impossible de charger les indicateurs de votre espace.");
+        }
+        const [ordersPayload, leadsPayload, campaignsPayload] = await Promise.all([
+          ordersResponse.json(), leadsResponse.json(), campaignsResponse.json()
+        ]);
+        if (mounted) {
+          setDashboardOrders(ordersPayload.orders ?? []);
+          setDashboardLeads(leadsPayload.leads ?? []);
+          setDashboardCampaigns(campaignsPayload.campaigns ?? []);
+        }
       } catch (error) {
         if (mounted) setDataError(error instanceof Error ? error.message : "Erreur de chargement.");
       } finally {
@@ -115,13 +131,22 @@ function App() {
     router.replace("/auth");
     router.refresh();
   }
+  const activeLeadCount = dashboardLeads.filter(lead => ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL"].includes(lead.status)).length;
+  const dueFollowUpCount = dashboardLeads.filter(lead => lead.nextFollowUpAt && new Date(lead.nextFollowUpAt).getTime() <= Date.now() && !["WON", "LOST"].includes(lead.status)).length;
+  const activeCampaignCount = dashboardCampaigns.filter(campaign => campaign.status !== "ARCHIVED").length;
+  const normalizedSearch = search.trim().toLocaleLowerCase("fr-FR");
+  const visibleOrders = dashboardOrders.filter(order => {
+    if (!normalizedSearch) return true;
+    const searchable = [order.id, statusLabels[order.status] ?? order.status, ...order.items.map(item => item.serviceName)].join(" ").toLocaleLowerCase("fr-FR");
+    return searchable.includes(normalizedSearch);
+  });
   if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#090d16] text-sm text-slate-400">Chargement de votre espace sécurisé…</div>;
   return <div className="min-h-screen bg-[#090d16]">
     <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} isStaff={isStaff} isAdmin={isAdmin} userName={userName} organizationName={organizationName} onSelect={(label)=>{if(label==="Campagnes") router.push("/campaigns"); if(label==="Calendrier") router.push("/calendar"); if(label==="Comptes sociaux") router.push("/social"); if(label==="Audience & leads") router.push("/leads"); if(label==="Analyses") router.push("/analytics"); if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog"); if(label==="Administration") router.push("/admin/catalog"); if(label==="Utilisateurs") router.push("/admin/users"); if(label==="Équipe") router.push("/settings/team"); if(label==="Paramètres du compte") router.push("/settings/profile"); if(label==="Paramètres de l’organisation") router.push("/settings/organization"); if(label==="Traitement commandes") router.push("/admin/orders");}}/>
     <main className="min-h-screen lg:pl-[254px]">
       <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-white/[.07] bg-[#090d16]/85 px-4 backdrop-blur-xl sm:px-7 lg:px-9">
         <div className="flex items-center gap-3"><button onClick={()=>setMenuOpen(true)} className="rounded-lg border border-white/10 p-2 text-slate-300 lg:hidden"><Menu size={17}/></button><div><div className="text-[12px] font-semibold text-slate-100">{active}</div><div className="mt-0.5 hidden text-[9px] text-slate-500 sm:block">{new Intl.DateTimeFormat("fr-FR",{dateStyle:"full"}).format(new Date())} <span className="mx-1.5 text-slate-700">/</span> Votre espace de croissance</div></div></div>
-        <div className="flex items-center gap-2 sm:gap-3"><div className="relative hidden md:block"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher..." className="h-9 w-48 rounded-xl border border-white/[.08] bg-white/[.025] pl-9 pr-3 text-[10px] text-slate-200 outline-none placeholder:text-slate-600 focus:border-[#b7f36b]/40"/></div><button onClick={()=>setNotice(!notice)} className="relative grid h-9 w-9 place-items-center rounded-xl border border-white/[.08] bg-white/[.025] text-slate-400 hover:text-white"><Bell size={15}/></button><button onClick={logout} className="h-9 rounded-xl border border-white/[.08] px-3 text-[10px] font-semibold text-slate-300 hover:bg-white/[.05]">Déconnexion</button><button onClick={()=>router.push("/campaigns")} className="hidden h-9 items-center gap-2 rounded-xl border border-[#b7f36b]/20 bg-[#b7f36b]/[.07] px-3 text-[10px] font-semibold text-[#c9f99a] transition hover:bg-[#b7f36b]/[.12] sm:flex"><Plus size={14}/> Nouvelle campagne</button></div>
+        <div className="flex items-center gap-2 sm:gap-3"><div className="relative hidden md:block"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Rechercher une commande..." className="h-9 w-48 rounded-xl border border-white/[.08] bg-white/[.025] pl-9 pr-3 text-[10px] text-slate-200 outline-none placeholder:text-slate-600 focus:border-[#b7f36b]/40"/></div><button onClick={()=>setNotice(!notice)} className="relative grid h-9 w-9 place-items-center rounded-xl border border-white/[.08] bg-white/[.025] text-slate-400 hover:text-white"><Bell size={15}/></button><button onClick={logout} className="h-9 rounded-xl border border-white/[.08] px-3 text-[10px] font-semibold text-slate-300 hover:bg-white/[.05]">Déconnexion</button><button onClick={()=>router.push("/campaigns")} className="hidden h-9 items-center gap-2 rounded-xl border border-[#b7f36b]/20 bg-[#b7f36b]/[.07] px-3 text-[10px] font-semibold text-[#c9f99a] transition hover:bg-[#b7f36b]/[.12] sm:flex"><Plus size={14}/> Nouvelle campagne</button></div>
         <AnimatePresence>{notice&&<motion.div initial={{opacity:0,y:-5}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-5}} className="absolute right-5 top-[62px] w-64 rounded-xl border border-white/10 bg-[#151e2f] p-4 shadow-2xl"><div className="text-xs font-semibold">Notifications</div><p className="mt-2 text-[10px] leading-relaxed text-slate-400">Aucune nouvelle notification. Les alertes apparaîtront ici.</p></motion.div>}</AnimatePresence>
       </header>
       <div className="dashboard-grid min-h-[calc(100vh-70px)] px-4 py-7 sm:px-7 lg:px-9">
@@ -137,19 +162,19 @@ function App() {
           {dataError && <div role="alert" className="mb-5 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-[11px] text-rose-200">{dataError}</div>}
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
-              {label:"Commandes enregistrées",value:dashboardOrders.length,icon:FileText},
-              {label:"À vérifier",value:dashboardOrders.filter(o=>o.status==="PENDING_REVIEW").length,icon:ShieldCheck},
-              {label:"En cours",value:dashboardOrders.filter(o=>["QUEUED","IN_PROGRESS","PARTIALLY_COMPLETED"].includes(o.status)).length,icon:Activity},
-              {label:"Terminées",value:dashboardOrders.filter(o=>o.status==="COMPLETED").length,icon:Target},
-            ].map(metric=><div key={metric.label} className="glass metric-glow rounded-2xl p-4 sm:p-5"><div className="flex items-center justify-between"><div className="text-[11px] font-medium text-slate-400">{metric.label}</div><div className="grid h-8 w-8 place-items-center rounded-xl border border-white/[.07] bg-white/[.035] text-slate-300"><metric.icon size={15}/></div></div><div className="mt-4 font-[Manrope] text-[27px] font-bold tracking-tight text-slate-100">{dataLoading?"—":metric.value}</div><div className="mt-2 text-[10px] text-slate-500">Données issues de vos commandes</div></div>)}
+              {label:"Prospects actifs",value:activeLeadCount,detail:"Opportunités non clôturées",icon:Users},
+              {label:"Relances à effectuer",value:dueFollowUpCount,detail:"Échéances atteintes ou dépassées",icon:CalendarDays},
+              {label:"Campagnes préparées",value:activeCampaignCount,detail:"Campagnes non archivées",icon:Target},
+              {label:"Commandes enregistrées",value:dashboardOrders.length,detail:"Toutes les commandes de l’espace",icon:FileText},
+            ].map(metric=><div key={metric.label} className="glass metric-glow rounded-2xl p-4 sm:p-5"><div className="flex items-center justify-between"><div className="text-[11px] font-medium text-slate-400">{metric.label}</div><div className="grid h-8 w-8 place-items-center rounded-xl border border-white/[.07] bg-white/[.035] text-slate-300"><metric.icon size={15}/></div></div><div className="mt-4 font-[Manrope] text-[27px] font-bold tracking-tight text-slate-100">{dataLoading?"—":metric.value.toLocaleString("fr-FR")}</div><div className="mt-2 text-[10px] text-slate-500">{metric.detail}</div></div>)}
           </div>
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(290px,.85fr)]">
             <div className="space-y-4">
               <section className="glass rounded-2xl p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-[13px] font-semibold text-slate-100">Commandes récentes</div><div className="mt-1 text-[10px] text-slate-500">Activité enregistrée dans votre espace</div></div><button onClick={()=>router.push("/orders")} className="text-[10px] font-semibold text-[#c9f99a] hover:text-white">Toutes les commandes <ChevronRight size={12} className="inline"/></button></div>
                 {dataLoading ? <div className="grid min-h-40 place-items-center text-[11px] text-slate-500">Chargement des données…</div>
-                : dashboardOrders.length===0 ? <div className="grid min-h-48 place-items-center text-center"><div><FileText size={24} className="mx-auto text-slate-500"/><div className="mt-3 text-[12px] font-semibold text-slate-300">Aucune commande enregistrée</div><p className="mt-1 max-w-sm text-[10px] leading-relaxed text-slate-500">Les commandes réelles apparaîtront ici dès leur création. Aucun chiffre de démonstration n&apos;est utilisé.</p><button onClick={()=>router.push("/orders")} className="mt-4 rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-slate-300 hover:bg-white/5">Ouvrir les commandes</button></div></div>
-                : <div className="mt-4 divide-y divide-white/[.06]">{dashboardOrders.slice(0,5).map(order=><div key={order.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="text-[11px] font-semibold text-slate-200">CMD-{order.id.slice(-8).toUpperCase()}</div><div className="mt-1 truncate text-[10px] text-slate-500">{order.items.map(item=>item.serviceName).join(", ") || "Prestation"}</div></div><div className="flex items-center justify-between gap-4 sm:justify-end"><span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] text-slate-300">{statusLabels[order.status] ?? order.status}</span><span className="text-[9px] text-slate-600">{dateLabel(order.createdAt)}</span></div></div>)}</div>}
+                : visibleOrders.length===0 ? <div className="grid min-h-48 place-items-center text-center"><div><FileText size={24} className="mx-auto text-slate-500"/><div className="mt-3 text-[12px] font-semibold text-slate-300">{normalizedSearch ? "Aucune commande correspondante" : "Aucune commande enregistrée"}</div><p className="mt-1 max-w-sm text-[10px] leading-relaxed text-slate-500">{normalizedSearch ? "Essayez un autre numéro, service ou statut." : "Les commandes réelles apparaîtront ici dès leur création. Aucun chiffre de démonstration n&apos;est utilisé."}</p><button onClick={()=>router.push("/orders")} className="mt-4 rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-slate-300 hover:bg-white/5">Ouvrir les commandes</button></div></div>
+                : <div className="mt-4 divide-y divide-white/[.06]">{visibleOrders.slice(0,5).map(order=><div key={order.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><div className="text-[11px] font-semibold text-slate-200">CMD-{order.id.slice(-8).toUpperCase()}</div><div className="mt-1 truncate text-[10px] text-slate-500">{order.items.map(item=>item.serviceName).join(", ") || "Prestation"}</div></div><div className="flex items-center justify-between gap-4 sm:justify-end"><span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] text-slate-300">{statusLabels[order.status] ?? order.status}</span><span className="text-[9px] text-slate-600">{dateLabel(order.createdAt)}</span></div></div>)}</div>}
               </section>
               <section className="glass rounded-2xl p-5">
                 <div className="flex items-center justify-between"><div><div className="text-[13px] font-semibold">Comptes sociaux</div><div className="mt-1 text-[10px] text-slate-500">État des connexions aux plateformes</div></div><Link2 size={16} className="text-slate-500"/></div>

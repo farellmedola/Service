@@ -176,33 +176,36 @@ export default function LeadsPage() {
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <section className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[13px] font-bold">Pipeline commercial</h2>
-              <div className="relative"><Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher un prospect…" className="w-56 rounded-xl border border-white/10 bg-[#0d1320] py-2 pl-8 pr-3 text-[10px] outline-none focus:border-[#b7f36b]/40"/></div>
+          <section className="min-w-0 rounded-2xl border border-white/[.08] bg-[#101725] p-4 sm:p-5">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div><h2 className="text-sm font-semibold text-white">Pipeline commercial</h2><p className="mt-1 text-xs text-slate-500">Faites avancer les opportunités entre les étapes. Glissez une fiche ou utilisez son menu d’étape.</p></div>
+              <div className="relative"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rechercher un prospect…" className="h-10 w-60 rounded-lg border border-white/10 bg-[#0b111c] pl-9 pr-3 text-xs outline-none focus:border-[#b7f36b]/40"/></div>
             </div>
-            {loading ? <p className="py-10 text-center text-[11px] text-slate-500">Chargement…</p> :
-              filtered.length === 0 ? <div className="py-12 text-center"><BriefcaseBusiness size={25} className="mx-auto mb-3 text-slate-600"/><p className="text-[12px] font-semibold text-slate-300">Aucun prospect trouvé</p><p className="mt-1 text-[10px] text-slate-500">Ajoutez un contact pour commencer le suivi commercial.</p></div> :
-              <div className="space-y-3">{filtered.map((lead) => (
-                <article key={lead.id} className="rounded-xl border border-white/[.07] bg-[#0d1320] p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0"><h3 className="text-[12px] font-semibold">{lead.name}</h3><p className="mt-1 text-[10px] text-slate-500">{[lead.company, lead.email, lead.phone].filter(Boolean).join(" · ")}</p></div>
-                    <span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-400">{label(statuses, lead.status)}</span>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[10px] text-slate-500">
-                    <span>{label(sources, lead.source)}{lead.estimatedValue !== null ? " · " + formatCurrency(Number(lead.estimatedValue), lead.currency) : ""}</span>
-                    {lead.nextFollowUpAt && <span>Relance : {new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(lead.nextFollowUpAt))}</span>}
-                  </div>
-                  {lead.notes && <p className="mt-2 whitespace-pre-wrap text-[10px] leading-relaxed text-slate-500">{lead.notes}</p>}
-                  {managers.includes(role) && <div className="mt-3 flex items-center gap-2 border-t border-white/[.06] pt-3">
-                    <label className="text-[9px] text-slate-500" htmlFor={"status-" + lead.id}>Étape</label>
-                    <select id={"status-" + lead.id} value={lead.status} onChange={(event) => void changeStatus(lead.id, event.target.value)} className="rounded-lg border border-white/10 bg-[#111827] px-2 py-1.5 text-[9px]">
-                      {statuses.map(([value, title]) => <option key={value} value={value}>{title}</option>)}
-                    </select>
-                    <button onClick={() => void removeLead(lead.id)} aria-label={"Supprimer " + lead.name} className="ml-auto rounded-lg border border-rose-300/15 p-1.5 text-rose-200"><Trash2 size={12}/></button>
-                  </div>}
-                </article>
-              ))}</div>}
+            {loading ? <p className="py-12 text-center text-sm text-slate-500">Chargement du pipeline…</p> :
+              filtered.length === 0 ? <div className="py-14 text-center"><BriefcaseBusiness size={26} className="mx-auto mb-3 text-slate-600"/><p className="text-sm font-semibold text-slate-300">Aucun prospect trouvé</p><p className="mt-1 text-xs text-slate-500">Ajoutez un contact ou modifiez votre recherche.</p></div> :
+              <div className="grid auto-cols-[minmax(245px,1fr)] grid-flow-col gap-3 overflow-x-auto pb-3">
+                {statuses.map(([stage, title]) => {
+                  const stageLeads = filtered.filter((lead) => lead.status === stage);
+                  return <div key={stage} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const leadId = event.dataTransfer.getData("text/plain"); if (leadId && managers.includes(role)) void changeStatus(leadId, stage); }} className="min-h-[330px] rounded-xl border border-white/[.07] bg-[#0b111c] p-3">
+                    <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/[.07] pb-3"><div className="text-xs font-semibold text-slate-200">{title}</div><span className="rounded-md bg-white/[.06] px-2 py-1 text-[10px] tabular-nums text-slate-400">{stageLeads.length}</span></div>
+                    <div className="space-y-2">
+                      {stageLeads.map((lead) => <article key={lead.id} draggable={managers.includes(role)} onDragStart={(event) => event.dataTransfer.setData("text/plain", lead.id)} className="rounded-lg border border-white/[.08] bg-[#141e2d] p-3 shadow-sm transition hover:border-white/[.16]">
+                        <div className="flex items-start justify-between gap-2"><h3 className="min-w-0 text-xs font-semibold leading-5 text-slate-100">{lead.name}</h3>{lead.company && <span className="max-w-[92px] truncate rounded bg-white/[.05] px-1.5 py-1 text-[9px] text-slate-500">{lead.company}</span>}</div>
+                        {(lead.email || lead.phone) && <p className="mt-1.5 break-all text-[10px] leading-relaxed text-slate-500">{[lead.email, lead.phone].filter(Boolean).join(" · ")}</p>}
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[.06] pt-2.5">
+                          <span className="text-[10px] font-semibold tabular-nums text-[#d7ffad]">{lead.estimatedValue !== null ? formatCurrency(Number(lead.estimatedValue), lead.currency) : "Valeur non définie"}</span>
+                          <span className="text-[9px] text-slate-600">{label(sources, lead.source)}</span>
+                        </div>
+                        {lead.nextFollowUpAt && <div className="mt-2 flex items-center gap-1.5 text-[9px] text-slate-500"><CalendarClock size={11}/> Relance : {new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short" }).format(new Date(lead.nextFollowUpAt))}</div>}
+                        {lead.notes && <p className="mt-2 line-clamp-2 text-[10px] leading-relaxed text-slate-500">{lead.notes}</p>}
+                        {managers.includes(role) && <div className="mt-3 flex items-center gap-2"><label className="sr-only" htmlFor={"status-" + lead.id}>Déplacer " + lead.name + "</label><select id={"status-" + lead.id} value={lead.status} onChange={(event) => void changeStatus(lead.id, event.target.value)} className="h-8 min-w-0 flex-1 rounded-md border border-white/10 bg-[#0b111c] px-2 text-[10px] text-slate-300">{statuses.map(([value, labelText]) => <option key={value} value={value}>{labelText}</option>)}</select><button onClick={() => void removeLead(lead.id)} aria-label={"Supprimer " + lead.name} className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-rose-300/15 text-rose-200 hover:bg-rose-400/10"><Trash2 size={12}/></button></div>}
+                      </article>)}
+                      {stageLeads.length === 0 && <div className="rounded-lg border border-dashed border-white/[.08] px-3 py-7 text-center text-[10px] text-slate-600">Déposez une opportunité ici</div>}
+                    </div>
+                  </div>;
+                })}
+              </div>}
+            <p className="mt-2 text-[10px] text-slate-600">Le déplacement met à jour le statut enregistré dans votre organisation. Les opportunités gagnées et perdues restent visibles dans le pipeline.</p>
           </section>
 
           <section className="h-fit rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-5">

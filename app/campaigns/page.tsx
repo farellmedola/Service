@@ -2,7 +2,7 @@
 
 import { useCallback,useEffect,useMemo,useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft,CalendarDays,ExternalLink,Plus,RefreshCw,Target,Trash2 } from "lucide-react";
+import { Archive,ArrowLeft,CalendarDays,Clock3,ExternalLink,FileText,Plus,RefreshCw,Target,Trash2 } from "lucide-react";
 
 type Organization={id:string;name:string;role:string};
 type Campaign={id:string;name:string;objective:string;channels:string[];status:string;budgetAmount:string|number|null;budgetCurrency:string;startsAt:string|null;endsAt:string|null;landingUrl:string|null;notes:string|null;createdAt:string;updatedAt:string};
@@ -53,6 +53,12 @@ export default function CampaignsPage(){
  },[organizationId,router]);
  useEffect(()=>{void load();},[load]);
  const sorted=useMemo(()=>[...campaigns].sort((a,b)=>new Date(b.updatedAt).getTime()-new Date(a.updatedAt).getTime()),[campaigns]);
+ const campaignStats=useMemo(()=>({
+  total:campaigns.length,
+  drafts:campaigns.filter(c=>c.status==="DRAFT").length,
+  ready:campaigns.filter(c=>c.status==="READY").length,
+  archived:campaigns.filter(c=>c.status==="ARCHIVED").length,
+ }),[campaigns]);
  function toggleChannel(channel:string){setSelectedChannels(old=>old.includes(channel)?old.filter(x=>x!==channel):[...old,channel]);}
 
  async function save(event:React.FormEvent){
@@ -93,6 +99,18 @@ export default function CampaignsPage(){
   <header className="mb-7 flex flex-wrap items-center justify-between gap-3"><div><div className="mb-2 flex items-center gap-2 text-[10px] font-semibold tracking-[.2em] text-[#c9f99a]"><Target size={14}/> WORKSPACE / ACQUISITION</div><h1 className="text-2xl font-extrabold">Campagnes marketing</h1><p className="mt-1 text-[11px] text-slate-500">Structurez vos objectifs, budgets et canaux avant toute activation.</p></div><button onClick={()=>router.push("/")} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-[10px] text-slate-300"><ArrowLeft size={13}/> Tableau de bord</button></header>
   {error&&<div role="alert" className="mb-4 rounded-xl border border-rose-400/20 bg-rose-400/10 p-3 text-[11px] text-rose-200">{error}</div>}{message&&<div role="status" className="mb-4 rounded-xl border border-[#b7f36b]/20 bg-[#b7f36b]/10 p-3 text-[11px] text-[#d7ffad]">{message}</div>}
   <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-white/[.08] bg-white/[.025] p-4"><label className="text-[10px] font-semibold text-slate-400">Organisation</label><select value={organizationId} onChange={e=>setOrganizationId(e.target.value)} className="min-w-[220px] rounded-xl border border-white/10 bg-[#111827] px-3 py-2.5 text-[11px]">{organizations.map(org=><option key={org.id} value={org.id}>{org.name}</option>)}</select><button onClick={()=>void load()} aria-label="Actualiser" className="ml-auto rounded-lg border border-white/10 p-2 text-slate-400"><RefreshCw size={14}/></button></div>
+  <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+   {[
+    {label:"Briefs enregistrés",value:campaignStats.total,detail:"Plans créés dans cet espace",icon:FileText},
+    {label:"Brouillons",value:campaignStats.drafts,detail:"À compléter ou ajuster",icon:Clock3},
+    {label:"Prêts à examiner",value:campaignStats.ready,detail:"Non diffusés, en attente de validation",icon:Target},
+    {label:"Archivés",value:campaignStats.archived,detail:"Plans clôturés",icon:Archive},
+   ].map(stat=><article key={stat.label} className="rounded-2xl border border-white/[.08] bg-[#111a28] p-4 shadow-[0_12px_30px_rgba(0,0,0,.12)]">
+    <div className="flex items-center justify-between"><span className="text-[10px] font-medium text-slate-400">{stat.label}</span><stat.icon size={15} className="text-[#c9f99a]"/></div>
+    <div className="mt-3 text-2xl font-bold tracking-tight text-slate-100">{loading?"—":stat.value.toLocaleString("fr-FR")}</div>
+    <p className="mt-1 text-[9px] text-slate-500">{stat.detail}</p>
+   </article>)}
+  </div>
   <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_390px]">
    <section className="rounded-2xl border border-white/[.08] bg-white/[.025] p-4 sm:p-6"><div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 text-[13px] font-bold"><Target size={15}/> Plans de campagne</h2><span className="text-[10px] text-slate-500">{campaigns.length} élément(s)</span></div>
     {loading?<p className="py-10 text-center text-[11px] text-slate-500">Chargement…</p>:sorted.length===0?<div className="py-12 text-center"><Target className="mx-auto mb-3 text-slate-600" size={25}/><p className="text-[12px] font-semibold text-slate-300">Aucune campagne enregistrée</p><p className="mt-1 text-[10px] text-slate-500">Créez un brief pour structurer votre prochaine action marketing.</p></div>:<div className="space-y-3">{sorted.map(c=><article key={c.id} className="rounded-xl border border-white/[.07] bg-[#0d1320] p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="text-[12px] font-semibold">{c.name}</h3><p className="mt-1 text-[9px] text-slate-500">{objectives[c.objective]??c.objective} · {c.channels.map(x=>channelLabels[x]??x).join(", ")}</p></div><span className="rounded-full border border-white/10 px-2 py-1 text-[9px] text-slate-400">{c.status==="READY"?"Prête à examiner":c.status==="ARCHIVED"?"Archivée":"Brouillon"}</span></div>

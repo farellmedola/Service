@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #090d16;
+  --color-panel: #111a28;
+  --color-panel-raised: #172235;
+  --color-accent: #b7f36b;
+  --color-accent-soft: #c9f99a;
+  --color-muted: #8993a7;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --fb-bg: #090d16;
+  --fb-surface: #111a28;
+  --fb-surface-raised: #172235;
+  --fb-border: rgba(148, 163, 184, .14);
+  --fb-border-strong: rgba(148, 163, 184, .22);
+  --fb-text: #f4f6fb;
+  --fb-muted: #8993a7;
+  --fb-accent: #b7f36b;
+  --fb-accent-soft: #c9f99a;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--fb-bg); scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fb-bg);
+  color: var(--fb-text);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01" on, "cv11" on;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; }
+button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible {
+  outline: 2px solid rgba(183, 243, 107, .8);
+  outline-offset: 3px;
+}
+::selection { background: rgba(183,243,107,.25); color: #efffdb; }
+
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: rgba(148,163,184,.12);
+  }
+}
+
+.dashboard-grid {
+  background-image: radial-gradient(rgba(148,163,184,.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.glass {
+  background: rgba(17, 26, 40, .92);
+  border: 1px solid var(--fb-border);
+  box-shadow: 0 16px 44px rgba(0,0,0,.16);
+  backdrop-filter: blur(16px);
+}
+.soft-border { border: 1px solid var(--fb-border); }
+.nav-item {
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.nav-item:hover {
+  background: rgba(255,255,255,.035);
+}
+.nav-item.active {
+  color: var(--fb-accent-soft);
+  background: rgba(183,243,107,.085);
+  border: 1px solid rgba(183,243,107,.14);
+}
+.chart-line { filter: drop-shadow(0 0 5px rgba(183,243,107,.18)); }
+.metric-glow {
+  background: radial-gradient(circle at 90% 10%, rgba(183,243,107,.065), transparent 46%);
+}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { scrollbar-width: none; }
+
+main input:not([type="checkbox"]):not([type="radio"]),
+main textarea,
+main select {
+  border-color: var(--fb-border-strong);
+}
+main input:not([type="checkbox"]):not([type="radio"]):focus,
+main textarea:focus,
+main select:focus {
+  border-color: rgba(183,243,107,.62);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(183,243,107,.075);
+}
+main :is(section, article).rounded-2xl {
+  border-color: var(--fb-border);
+}
+main :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+main p {
+  text-wrap: pretty;
+}
+
+.auth-page {
+  background-image: radial-gradient(circle at 14% 12%, rgba(183,243,107,.035), transparent 28rem);
+}
+.auth-visual {
+  background-color: #111a28;
+  background-position: center;
+}
+@media (max-width: 1023px) {
+  .auth-page > div { min-height: 0; }
+  .auth-visual { background-position: center 42%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Shared product surfaces: consistent hierarchy across workspace routes. */
+main :is(section, article).rounded-2xl {
+  background-color: rgba(17, 26, 40, .82);
+  border-color: var(--fb-border);
+}
+main article.rounded-xl {
+  border-color: var(--fb-border);
+}
+main h1 {
+  font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+main button:not(:disabled) {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: ease-out;
+}
+main :is(input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}

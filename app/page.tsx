@@ -156,7 +156,31 @@ function App() {
     const searchable = [order.id, statusLabels[order.status] ?? order.status, ...order.items.map(item => item.serviceName)].join(" ").toLocaleLowerCase("fr-FR");
     return searchable.includes(normalizedSearch);
   });
-  if (!authReady) return <div className="grid min-h-screen place-items-center bg-[#090d16] text-sm text-slate-400">Chargement de votre espace sécurisé…</div>;
+  if (!authReady) return (
+    <main
+      className="grid min-h-screen place-items-center overflow-hidden bg-[#090d16]"
+      role="status"
+      aria-label="Chargement de FARELL BOOST"
+    >
+      <div className="flex flex-col items-center justify-center px-6">
+        <motion.div
+          initial={{ opacity: 0.72, scale: 0.97 }}
+          animate={{ opacity: [0.72, 1, 0.72], scale: [0.97, 1, 0.97] }}
+          transition={{ duration: 1.8, ease: "easeInOut", repeat: Infinity }}
+          className="w-[210px] sm:w-[248px]"
+        >
+          <img
+            src="/farell-boost-logo.svg"
+            alt="FARELL BOOST"
+            width="620"
+            height="150"
+            className="h-auto w-full object-contain"
+          />
+        </motion.div>
+        <span className="sr-only">Vérification de votre session et préparation de votre espace.</span>
+      </div>
+    </main>
+  );
   return <div className="min-h-screen bg-[#090d16]">
     <Sidebar active={active} setActive={setActive} open={menuOpen} onClose={()=>setMenuOpen(false)} isStaff={isStaff} isAdmin={isAdmin} userName={userName} organizationName={organizationName} onSelect={(label)=>{if(label==="Campagnes") router.push("/campaigns"); if(label==="Calendrier") router.push("/calendar"); if(label==="Comptes sociaux") router.push("/social"); if(label==="Audience & leads") router.push("/leads"); if(label==="Analyses") router.push("/analytics"); if(label==="Commandes") router.push("/orders"); if(label==="Catalogue") router.push("/catalog"); if(label==="Administration") router.push("/admin/catalog"); if(label==="Utilisateurs") router.push("/admin/users"); if(label==="Équipe") router.push("/settings/team"); if(label==="Paramètres du compte") router.push("/settings/profile"); if(label==="Paramètres de l’organisation") router.push("/settings/organization"); if(label==="Traitement commandes") router.push("/admin/orders");}}/>
     <main className="min-h-screen lg:pl-[254px]">
